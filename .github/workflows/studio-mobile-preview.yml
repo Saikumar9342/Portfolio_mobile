@@ -15,7 +15,7 @@ jobs:
     env:
       CI: 'true'
       FLUTTER_SUPPRESS_ANALYTICS: 'true'
-      PUB_CACHE: ${{ runner.temp }}/studio-preview-pub-cache
+      PUB_CACHE: '/tmp/studio-preview-pub-cache'
       FLUTTER_VERSION: '3.35.7'
       FLUTTER_ARCHIVE_SHA256: '146df531f9ac6a11a918013c1a70faafc053d4811c8cb69a413fd70748d51c3d'
     defaults:
