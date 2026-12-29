@@ -1,0 +1,120 @@
+name: Actual native Flutter Studio preview QA (artifact only)
+on:
+  push:
+    branches: [ci/studio-mobile-atom-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: studio-native-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/ci/studio-mobile-atom-20261229' && github.repository == 'Saikumar9342/Portfolio_mobile' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+      PUB_CACHE: ${{ runner.temp }}/studio-preview-pub-cache
+      FLUTTER_VERSION: '3.35.7'
+      FLUTTER_ARCHIVE_SHA256: '146df531f9ac6a11a918013c1a70faafc053d4811c8cb69a413fd70748d51c3d'
+    defaults:
+      run:
+        working-directory: preview-source
+    steps:
+      - name: Checkout isolated CI branch only
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          path: repo-input
+          sparse-checkout: |
+            /atom-preview-source.zip
+          sparse-checkout-cone-mode: false
+      - name: Verify and extract isolated source archive before build
+        shell: bash
+        working-directory: .
+        run: |
+          set -euo pipefail
+          archive="repo-input/atom-preview-source.zip"
+          printf '%s  %s\n' 'c8add00a2cb346c39b5fe805a64ce2c13c27dfbc5db2837ff5334a0ad49cde20' "$archive" | sha256sum --check -
+          python3 - <<'PYTHON'
+          from pathlib import Path, PurePosixPath
+          import zipfile
+          source=Path('preview-source'); source.mkdir()
+          with zipfile.ZipFile('repo-input/atom-preview-source.zip') as z:
+              for entry in z.infolist():
+                  item=PurePosixPath(entry.filename)
+                  assert not item.is_absolute() and '..' not in item.parts and not entry.is_dir()
+                  assert ((entry.external_attr >> 16) & 0o170000) in (0,0o100000)
+              assert sum(x.file_size for x in z.infolist()) < 20_000_000
+              z.extractall(source)
+          PYTHON
+      - name: Verify exact reviewed source and allowlist
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS
+          python3 ci/verify_artifact.py atom
+          test ! -f .env
+      - name: Fetch exact official Flutter SDK release
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          curl --fail --show-error --silent --location --retry 2 --max-time 600 -o "$archive" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          printf '%s  %s\n' "$FLUTTER_ARCHIVE_SHA256" "$archive" | sha256sum --check -
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          rm "$archive"
+          git config --global --add safe.directory "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Verify Flutter version and resolve dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter --version --machine > "$RUNNER_TEMP/flutter-version.json"
+          python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert v["frameworkVersion"]=="3.35.7" and v["dartSdkVersion"]=="3.9.2" and v["frameworkRevision"]=="adc901062556672b4138e18a4dc62a4be8f4b3c2",v' "$RUNNER_TEMP/flutter-version.json"
+          flutter config --no-analytics
+          flutter pub get
+          test -f pubspec.lock
+          flutter analyze --no-fatal-infos --no-fatal-warnings --no-pub
+      - name: Actual Flutter widget and protocol tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter test --no-pub test/home_preview_test.dart
+          dart test/verify_protocol.dart
+      - name: Compile genuine disconnected Flutter Web renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --base-href /
+          python3 ci/verify_artifact.py atom --built
+      - name: Install pinned browser test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/studio-browser-venv"
+          source "$RUNNER_TEMP/studio-browser-venv/bin/activate"
+          pip install --disable-pip-version-check --no-input playwright==1.55.0 pillow==11.3.0 greenlet==3.2.4 pyee==13.0.0 typing_extensions==4.15.0
+          python -m playwright install chromium
+      - name: Actual browser render and message isolation QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/studio-browser-venv/bin/activate"
+          python ci/verify_preview.py atom
+          test -s qa-output/BROWSER-VERIFIED.txt
+          cp "$RUNNER_TEMP/flutter-version.json" qa-output/flutter-version.json
+          cp pubspec.lock qa-output/pubspec.lock
+          printf '%s\n' "$GITHUB_SHA" > qa-output/source-commit.txt
+          sha256sum --check SHA256SUMS
+      - name: Upload verified build + QA evidence (never deploy)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atom-flutter-preview-verified-${{ github.sha }}
+          path: |
+            preview-source/build/web/
+            preview-source/qa-output/
+          if-no-files-found: error
+          retention-days: 1
