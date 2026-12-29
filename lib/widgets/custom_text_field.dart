@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
+import '../studio_ui/studio_ui_host.dart';
 
 class CustomTextField extends StatelessWidget {
   final String label;
@@ -74,7 +75,7 @@ class CustomTextField extends StatelessWidget {
                     onPressed: onSuffixTap,
                   )
                 : null,
-            filled: true,
+            filled: StudioUiHost.of(context)['inputStyle'] != 'outlined',
             fillColor: AppTheme.inputFillColor,
           ),
           validator: validator,

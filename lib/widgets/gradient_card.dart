@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../studio_ui/studio_ui_host.dart';
+import '../studio_ui/studio_ui_theme.dart';
 
 class GradientCard extends StatelessWidget {
   final Widget child;
@@ -17,9 +19,11 @@ class GradientCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final radius = StudioUiHost.of(context).radius(24);
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
+      decoration: studioUiCard(context: context, radius: 24,
+        original: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -38,11 +42,11 @@ class GradientCard extends StatelessWidget {
             offset: const Offset(0, 10),
           ),
         ],
-      ),
+      ),),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(radius),
           onTap: onTap,
           onLongPress: onLongPress,
           child: Padding(

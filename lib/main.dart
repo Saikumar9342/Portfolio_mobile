@@ -5,6 +5,8 @@ import 'firebase_options.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
+import 'studio_ui/studio_ui_host.dart';
+import 'studio_ui/studio_ui_theme.dart';
 import 'widgets/brand_logo.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'services/notification_service.dart';
@@ -60,15 +62,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return StudioUiHost(
+      product: 'atom',
+      builder: (_, ui) => MaterialApp(
       title: 'Atom Portfolio',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
+      theme: applyStudioUiTheme(AppTheme.darkTheme, ui),
       home: const _AuthWrapper(),
       routes: {
         '/home': (context) => const HomeScreen(),
         '/login': (context) => const LoginScreen(),
       },
+      ),
     );
   }
 }
