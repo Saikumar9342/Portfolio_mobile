@@ -23,7 +23,7 @@ jobs:
         working-directory: preview-source
     steps:
       - name: Checkout isolated CI branch only
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
           fetch-depth: 1
@@ -57,6 +57,20 @@ jobs:
           sha256sum --check SHA256SUMS
           python3 ci/verify_artifact.py atom
           test ! -f .env
+      - name: Enable Dart 3.3 language features for JS extension types
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp pubspec.yaml "$RUNNER_TEMP/atom-reviewed-pubspec.yaml"
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          p = Path('pubspec.yaml')
+          s = p.read_text()
+          old = "sdk: '>=3.2.0 <4.0.0'"
+          new = "sdk: '>=3.3.0 <4.0.0'"
+          assert s.count(old) == 1
+          p.write_text(s.replace(old, new))
+          PYTHON
       - name: Fetch exact official Flutter SDK release
         shell: bash
         run: |
@@ -108,9 +122,11 @@ jobs:
           cp "$RUNNER_TEMP/flutter-version.json" qa-output/flutter-version.json
           cp pubspec.lock qa-output/pubspec.lock
           printf '%s\n' "$GITHUB_SHA" > qa-output/source-commit.txt
+          cp pubspec.yaml qa-output/patched-pubspec.yaml
+          cp "$RUNNER_TEMP/atom-reviewed-pubspec.yaml" pubspec.yaml
           sha256sum --check SHA256SUMS
       - name: Upload verified build + QA evidence (never deploy)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: atom-flutter-preview-verified-${{ github.sha }}
           path: |
