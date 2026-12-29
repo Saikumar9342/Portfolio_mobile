@@ -1,0 +1,192 @@
+name: Native Android review-only build and widget QA
+on:
+  push:
+    branches: [ci/studio-native-android-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: studio-native-android-Portfolio_mobile
+  cancel-in-progress: true
+jobs:
+  native:
+    if: github.repository == 'Saikumar9342/Portfolio_mobile' && github.ref == 'refs/heads/ci/studio-native-android-20261229' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      CI: 'true'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+      PUB_CACHE: '/tmp/studio-native-android-pub-cache'
+      FLUTTER_VERSION: '3.35.7'
+      FLUTTER_ARCHIVE_SHA256: '146df531f9ac6a11a918013c1a70faafc053d4811c8cb69a413fd70748d51c3d'
+    steps:
+      - name: Checkout exact candidate (read-only)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify exact reviewed UI adapter source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 'b833945c2e94e7ee88dd95666e18e03043826def'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/studio-native-android.yml'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -f lib/studio_ui/studio_ui_config.dart
+          test -f test/studio_ui_real_widgets_test.dart
+          test ! -e android/key.properties
+          test ! -e android/app/key.properties
+      - name: Fetch and verify exact official Flutter SDK
+        id: sdk
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          curl --fail --show-error --silent --location --retry 2 --max-time 600 -o "$archive" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          printf '%s  %s\n' "$FLUTTER_ARCHIVE_SHA256" "$archive" | sha256sum --check -
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          rm "$archive"
+          git config --global --add safe.directory "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/flutter/bin:$PATH"
+          flutter --version --machine > "$RUNNER_TEMP/flutter-version.json"
+          python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert v["frameworkVersion"]=="3.35.7" and v["dartSdkVersion"]=="3.9.2" and v["frameworkRevision"]=="adc901062556672b4138e18a4dc62a4be8f4b3c2",v' "$RUNNER_TEMP/flutter-version.json"
+          flutter config --no-analytics
+          flutter precache --android
+      - name: Check preinstalled Android toolchain
+        id: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_HOME"
+          test -n "$JAVA_HOME_17_X64"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$JAVA_HOME_17_X64/bin/java" -version
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          test -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+      - name: Supply only missing, inert build inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .env
+          printf '# Empty compile-only CI asset; no credentials.\n' > .env
+          test -f assets/images/brand_logo.png && test -f assets/images/brand_logo.svg
+          # Wrapper from pinned Flutter SDK, not a user credential or external repository.
+          flutter create --template app --platforms android --no-pub --project-name anithix_ci_wrapper "$RUNNER_TEMP/native-wrapper"
+          for item in gradlew gradle/wrapper/gradle-wrapper.jar; do
+            if [ ! -e "android/$item" ]; then
+              test -f "$RUNNER_TEMP/native-wrapper/android/$item"
+              mkdir -p "$(dirname "android/$item")"
+              cp "$RUNNER_TEMP/native-wrapper/android/$item" "android/$item"
+            fi
+          done
+          chmod +x android/gradlew
+          # Existing Gradle properties, Android/Firebase source, and manifests not rewritten.
+          printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$ANDROID_HOME" "$RUNNER_TEMP/flutter" > android/local.properties
+      - name: Resolve existing app dependencies and analyze
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings --no-pub
+      - name: Run actual adapter configuration and widget tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter test --no-pub test/studio_ui_config_test.dart test/studio_ui_real_widgets_test.dart
+      - name: Compile actual Android app code (debug only, never launch)
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter build apk --debug --no-pub --target=lib/main.dart --target-platform=android-arm64,android-x64
+          test -s build/app/outputs/flutter-apk/app-debug.apk
+          echo 'Actual Android debug APK compiles; no install, launch, signing or publication.'
+      - name: Create native test harness using exact actual widgets, no backend
+        id: harness
+        if: always() && steps.sdk.outcome == 'success' && steps.android.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # This is a test-only Android app with no Firebase/production authentication SDKs.
+          harness="$RUNNER_TEMP/native-widget-review"
+          flutter create --template app --platforms android --no-pub --project-name anithix_native_review --org com.anithix.review "$harness"
+          python3 - "$harness" <<'PYTHON'
+          import shutil,sys
+          from pathlib import Path
+          out=Path(sys.argv[1])
+          paths=[
+            *Path("lib/studio_ui").glob("*.dart"),
+            Path("test/studio_ui_config_test.dart"),
+            Path("test/studio_ui_real_widgets_test.dart"),
+            Path('lib/widgets/gradient_card.dart'),
+            Path('lib/theme/app_theme.dart'),
+          ]
+          for p in paths:
+              dest=out/p
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(p,dest)
+              assert dest.read_bytes()==p.read_bytes()
+          (out/"pubspec.yaml").write_text("""name: anithix_native_review
+          description: Native isolated widget check, no account services.
+          publish_to: none
+          version: 1.0.0+1
+          environment:
+            sdk: '>=3.3.0 <4.0.0'
+          dependencies:
+            flutter:
+              sdk: flutter
+            google_fonts: ^6.1.0
+          dev_dependencies:
+            flutter_test:
+              sdk: flutter
+            integration_test:
+              sdk: flutter
+          flutter:
+            uses-material-design: true
+          """)
+          integration=out/"integration_test/native_widget_test.dart"
+          integration.parent.mkdir()
+          integration.write_text("""import 'package:integration_test/integration_test.dart';
+          import '../test/studio_ui_real_widgets_test.dart' as actual;
+          void main() {
+            IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+            actual.main();
+          }
+          """)
+          PYTHON
+          cd "$harness"
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/studio_ui test/studio_ui_config_test.dart test/studio_ui_real_widgets_test.dart integration_test/native_widget_test.dart
+          flutter test --no-pub test/studio_ui_config_test.dart test/studio_ui_real_widgets_test.dart
+      - name: Run actual widgets on isolated Android emulator (no production app)
+        if: always() && steps.harness.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-35;google_apis;x86_64'
+          # Do not accept new license terms; runner must already have them.
+          "$sdk/sdkmanager" "$image" < /dev/null
+          printf 'no\n' | "$sdk/avdmanager" create avd --name anithix-native-review --package "$image" --device pixel
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          emulator -avd anithix-native-review -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -no-metrics > "$RUNNER_TEMP/anithix-emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'adb -s emulator-5554 emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" >/dev/null 2>&1 || true' EXIT
+          timeout 420 adb -s emulator-5554 wait-for-device
+          timeout 420 bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          adb -s emulator-5554 shell input keyevent 82
+          adb -s emulator-5554 shell settings put global window_animation_scale 0
+          adb -s emulator-5554 shell settings put global transition_animation_scale 0
+          adb -s emulator-5554 shell settings put global animator_duration_scale 0
+          cd "$RUNNER_TEMP/native-widget-review"
+          flutter test --no-pub integration_test/native_widget_test.dart -d emulator-5554
+          echo 'Native Android emulator executed actual candidate widgets with local synthetic adapter data; no production app/auth/backend launched.'
+      - name: Confirm CI did not modify tracked application sources
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- lib android/app android/settings.gradle.kts android/build.gradle.kts
+          echo 'No APK, Firebase config, log or private data artifact uploaded. No release or deployment.'
