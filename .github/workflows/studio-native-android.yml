@@ -23,13 +23,13 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Verify exact reviewed UI adapter source
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 'b833945c2e94e7ee88dd95666e18e03043826def'
-          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/studio-native-android.yml'
+          test "$(git rev-parse HEAD^^)" = 'b833945c2e94e7ee88dd95666e18e03043826def'
+          test "$(git diff --name-only HEAD^^ HEAD)" = '.github/workflows/studio-native-android.yml'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -f lib/studio_ui/studio_ui_config.dart
           test -f test/studio_ui_real_widgets_test.dart
@@ -166,16 +166,29 @@ jobs:
           test -e /dev/kvm
           test -r /dev/kvm && test -w /dev/kvm
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          image='system-images;android-35;google_apis;x86_64'
+          image='system-images;android-35;default;x86_64'
           # Do not accept new license terms; runner must already have them.
           "$sdk/sdkmanager" "$image" < /dev/null
           printf 'no\n' | "$sdk/avdmanager" create avd --name anithix-native-review --package "$image" --device pixel
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
-          emulator -avd anithix-native-review -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on -no-metrics > "$RUNNER_TEMP/anithix-emulator.log" 2>&1 &
+          emulator -accel-check
+          adb start-server
+          export QT_QPA_PLATFORM=offscreen
+          emulator -avd anithix-native-review -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu software -memory 2048 -cores 2 -accel on -no-metrics > "$RUNNER_TEMP/anithix-emulator.log" 2>&1 &
           emulator_pid=$!
           trap 'adb -s emulator-5554 emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" >/dev/null 2>&1 || true' EXIT
-          timeout 420 adb -s emulator-5554 wait-for-device
-          timeout 420 bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          diagnose() {
+            echo 'Isolated AOSP emulator did not become reachable:'
+            grep -Ei 'fatal|error|panic|failed|warning|kvm|hypervisor|gpu' "$RUNNER_TEMP/anithix-emulator.log" | tail -40 || true
+            adb devices -l
+          }
+          booted=0
+          for attempt in $(seq 1 84); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then diagnose; exit 1; fi
+            if [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r" || true)" = 1 ]; then booted=1; break; fi
+            sleep 5
+          done
+          if [ "$booted" != 1 ]; then diagnose; exit 1; fi
           adb -s emulator-5554 shell input keyevent 82
           adb -s emulator-5554 shell settings put global window_animation_scale 0
           adb -s emulator-5554 shell settings put global transition_animation_scale 0
