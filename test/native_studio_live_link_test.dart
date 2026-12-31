@@ -26,7 +26,8 @@ Future<void> stage(String name) async{
   final client=HttpClient()..connectionTimeout=const Duration(seconds:4);
   client.findProxy=(_)=>'DIRECT';
   try{
-    final request=await client.postUrl(Uri.http('127.0.0.1:18781','/qa/native/stage/$name'));
+    const replay=bool.fromEnvironment('ANITHIX_NATIVE_QA_REPLAY_CONTROL');
+    final request=await client.postUrl(Uri.http(replay?'127.0.0.1:18782':'127.0.0.1:18781','/qa/native/stage/$name'));
     request.followRedirects=false;
     final response=await request.close().timeout(const Duration(seconds:15));
     final text=await utf8.decoder.bind(response).join();
