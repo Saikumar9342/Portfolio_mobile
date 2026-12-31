@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/studio_route.dart';
 import '../theme/app_theme.dart';
-import '../widgets/gradient_card.dart';
+import '../widgets/atom_surface.dart';
 import 'content_editor_screen.dart';
 import 'skills_manager_screen.dart';
 import 'language_list_screen.dart';
@@ -57,7 +57,7 @@ class ContentManagementScreen extends StatelessWidget {
                           final canUsePremium =
                               snapshot.data?.isPremium == true ||
                                   snapshot.data?.isAdmin == true;
-                          return GradientCard(
+                          return Padding(
                             padding: EdgeInsets.zero,
                             child: Column(
                               children: [
@@ -171,45 +171,20 @@ class ContentManagementScreen extends StatelessWidget {
   Widget _buildItem(BuildContext context, String title, String subtitle,
       IconData icon, VoidCallback onTap,
       {bool isLast = false}) {
-    return Column(
-      children: [
-        ListTile(
-          onTap: onTap,
-          contentPadding:
-              EdgeInsets.symmetric(horizontal: AppTheme.of(context).inset, vertical: AppTheme.of(context).rowGap),
-          leading: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
-            ),
-            child: Icon(icon, color: AppTheme.of(context).primaryColor, size: 24),
-          ),
-          title: Text(
-            title,
-            style: AppTheme.display(context, fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.of(context).textPrimary,
-            ),
-          ),
-          subtitle: Text(
-            subtitle,
-            style: AppTheme.body(context, fontSize: 12,
-              color: AppTheme.of(context).textSecondary,
-            ),
-          ),
-          trailing: Icon(Icons.chevron_right_rounded,
-              color: AppTheme.of(context).textSecondary),
-        ),
-        if (!isLast)
-          Divider(
-            color: AppTheme.of(context).textPrimary.withValues(alpha: 0.05),
-            height: 1,
-            indent: 70,
-            endIndent: 20,
-          ),
-      ],
-    );
+    final p=AppTheme.of(context);
+    return Padding(padding:EdgeInsets.only(bottom:isLast?0:p.rowGap),
+      child:AtomSurface(onTap:onTap,padding:EdgeInsets.all(p.inset),child:Row(children:[
+        Container(padding:EdgeInsets.all(p.rowGap),decoration:BoxDecoration(color:p.accentColor,
+          borderRadius:BorderRadius.circular(p.iconRadius)),
+          child:Icon(icon,color:p.accentForeground,size:24)),
+        SizedBox(width:p.rowGap),
+        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
+          Text(title,style:AppTheme.display(context,fontSize:16,fontWeight:FontWeight.w700)),
+          SizedBox(height:p.rowGap*.3),
+          Text(subtitle,style:AppTheme.body(context,fontSize:12,color:p.textSecondary)),
+        ])),
+        Icon(Icons.chevron_right_rounded,color:p.textSecondary),
+      ])));
   }
 
   void _navToEditor(BuildContext context, String title, String docId) {

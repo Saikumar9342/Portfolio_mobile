@@ -26,6 +26,7 @@ class ProjectsScreen extends StatefulWidget {
 
 class _ProjectsScreenState extends State<ProjectsScreen> {
   final FirestoreService _service = FirestoreService();
+  late final Stream<QuerySnapshot> _projectsStream;
   final Set<String> _selectedProjectIds = {};
   bool _isSelectionMode = false;
   bool _searching=false;
@@ -37,6 +38,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   @override
   void initState() {
     super.initState();
+    _projectsStream=_service.streamProjects(languageCode:widget.languageCode);
     _checkTutorial();
   }
 
@@ -213,7 +215,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             ],
           ),
           StreamBuilder<QuerySnapshot>(
-            stream: _service.streamProjects(languageCode: widget.languageCode),
+            stream: _projectsStream,
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return _buildErrorView(snapshot.error);
@@ -286,26 +288,35 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   Widget _buildProjectList(List<QueryDocumentSnapshot> docs) {
     final p=AppTheme.of(context);
-    final noLink=docs.where((doc)=>((doc.data() as Map<String,dynamic>)['liveLink']??'').toString().trim().isEmpty).toList();
-    final hasLink=docs.where((doc)=>!noLink.contains(doc)).toList();
-    final entries=<Object>[
-      if(noLink.isNotEmpty)...['Without live link (${noLink.length})',...noLink],
-      if(hasLink.isNotEmpty)...['With live link (${hasLink.length})',...hasLink],
-    ];
+    final missing=<QueryDocumentSnapshot>[],linked=<QueryDocumentSnapshot>[];
+    for(final doc in docs){
+      final hasLink=((doc.data() as Map<String,dynamic>)['liveLink']??'').toString().trim().isNotEmpty;
+      (hasLink?linked:missing).add(doc);
+    }
+    final groups=<(String,List<QueryDocumentSnapshot>)>[];
+    void add(String label,List<QueryDocumentSnapshot> items){
+      // Lazy sectional layout: at most eight real rows built per group.
+      for(var offset=0;offset<items.length;offset+=8){
+        final end=(offset+8).clamp(0,items.length).toInt();
+        groups.add((offset==0?'$label (${items.length})':'$label (continued)',items.sublist(offset,end)));
+      }
+    }
+    add('Without live link',missing);add('With live link',linked);
+    Widget row(QueryDocumentSnapshot doc){
+      final data=doc.data() as Map<String,dynamic>;
+      final selected=_selectedProjectIds.contains(doc.id);
+      return _ProjectCard(docId:doc.id,data:data,isSelected:selected,selectionMode:_isSelectionMode,
+        onTap:(){if(_isSelectionMode){_toggleSelection(doc.id);}else{
+          Navigator.push(context,studioRoute(context,builder:(_)=>ProjectEditorScreen(
+            docId:doc.id,initialData:data,languageCode:widget.languageCode)));}},
+        onLongPress:()=>_enterSelectionMode(doc.id),onDelete:()=>_confirmDelete(context,doc.id));
+    }
     return SliverPadding(padding:EdgeInsets.fromLTRB(p.inset,p.rowGap,p.inset,p.space),
       sliver:SliverList(delegate:SliverChildBuilderDelegate((context,index){
-        final entry=entries[index];
-        if(entry is String)return Padding(padding:EdgeInsets.fromLTRB(0,p.space,0,p.rowGap),
-          child:Text(entry,style:AppTheme.display(context,fontSize:19,fontWeight:FontWeight.w700)));
-        final doc=entry as QueryDocumentSnapshot,data=doc.data() as Map<String,dynamic>;
-        final selected=_selectedProjectIds.contains(doc.id);
-        return Padding(padding:EdgeInsets.only(bottom:p.rowGap),child:_ProjectCard(
-          docId:doc.id,data:data,isSelected:selected,selectionMode:_isSelectionMode,
-          onTap:(){if(_isSelectionMode){_toggleSelection(doc.id);}else{
-            Navigator.push(context,studioRoute(context,builder:(_)=>ProjectEditorScreen(
-              docId:doc.id,initialData:data,languageCode:widget.languageCode)));}},
-          onLongPress:()=>_enterSelectionMode(doc.id),onDelete:()=>_confirmDelete(context,doc.id)));
-      },childCount:entries.length)));
+        final group=groups[index];
+        return Padding(padding:EdgeInsets.only(bottom:p.space),child:AtomProjectGroup(
+          heading:group.$1,rows:[for(final doc in group.$2)row(doc)]));
+      },childCount:groups.length)));
   }
 
   void _confirmDelete(BuildContext context, String docId) {

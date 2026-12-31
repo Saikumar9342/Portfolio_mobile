@@ -145,8 +145,8 @@ class _HomeScreenState extends State<HomeScreen> {
             title:Row(children:[const BrandLogo(size:30),SizedBox(width:gap*.5),Text((StudioUiHost.brandOf(context).displayName??'Atom').toUpperCase(),style:AppTheme.display(context,fontSize:20,fontWeight:FontWeight.w900,letterSpacing:1.6))]),
             actions:[StreamBuilder<int>(stream:_service.streamUnreadMessagesCount(),builder:(context,snapshot){
               final count=snapshot.data??0;
-              return IconButton(tooltip:count>0?'Inquiries, $count unread':'Inquiries',onPressed:()=>_open(const InquiriesScreen()),icon:Badge(isLabelVisible:count>0, label:Text(count>99?'99+':'$count'),child:const Icon(Icons.notifications_none_rounded)));
-            }),IconButton(tooltip:'Profile',onPressed:()=>_open(const ProfileScreen(showTabBar:true)),icon:const Icon(Icons.person_outline_rounded)),SizedBox(width:gap*.4)]),
+              return Material(color:palette.surfaceColor,borderRadius:BorderRadius.circular(palette.iconRadius),child:IconButton(tooltip:count>0?'Inquiries, $count unread':'Inquiries',onPressed:()=>_open(const InquiriesScreen()),icon:Badge(isLabelVisible:count>0, label:Text(count>99?'99+':'$count'),child:const Icon(Icons.notifications_none_rounded))));
+            }),SizedBox(width:palette.rowGap),AtomRoundAction(tooltip:'Profile',onTap:()=>_open(const ProfileScreen(showTabBar:true)),icon:Icons.person_outline_rounded),SizedBox(width:gap*.4)]),
           SliverPadding(padding:EdgeInsets.fromLTRB(inset,palette.rowGap,inset,gap),sliver:SliverToBoxAdapter(
             child:StreamBuilder<DocumentSnapshot<Map<String,dynamic>>>(stream:_service.streamCurrentUserProfile(),builder:(context,snapshot){
               final data=snapshot.data?.data()??{};

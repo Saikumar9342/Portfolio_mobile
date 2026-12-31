@@ -41,3 +41,19 @@ class AtomProjectRow extends StatelessWidget {
      ));
  }
 }
+
+/// Small lazy-group block; actual Projects and synthetic review renderer
+/// share the identical composition, with only the data source changed.
+class AtomProjectGroup extends StatelessWidget {
+ final String heading;
+ final List<Widget> rows;
+ const AtomProjectGroup({super.key,required this.heading,required this.rows});
+ @override Widget build(BuildContext context){
+   final p=AppTheme.of(context);
+   return AtomSurface(padding:EdgeInsets.all(p.inset),child:Column(
+     crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+       Text(heading,style:AppTheme.display(context,fontSize:20,fontWeight:FontWeight.w700)),
+       for(final row in rows)...[SizedBox(height:p.rowGap),row],
+     ]));
+ }
+}

@@ -23,7 +23,7 @@ Map<String,dynamic> mutated({String style='connected',String shape='squircle',in
  final doc=jsonDecode(raw) as Map<String,dynamic>;
  final atom=doc['products']['atom'];
  atom['navStyle']=style;atom['cardShape']=shape;atom['thumbShape']='square';atom['motionDurationMs']=duration;
- (atom['geometry'] as Map).addAll({'cardRadiusPx':42,'nestedRadiusPx':22,'buttonRadiusPx':4,'fieldRadiusPx':6,
+ (atom['geometry'] as Map<String,dynamic>).addAll(<String,dynamic>{'cardRadiusPx':42,'nestedRadiusPx':22,'buttonRadiusPx':4,'fieldRadiusPx':6,
   'iconRadiusPx':2,'navHeightPx':70,'navButtonDiameterPx':48,'navActiveWidthPx':110,'navOutlinePx':2,
   'navBridgePx':8,'navGapPx':4,'contentInsetPx':20,'sectionGapPx':24,'rowGapPx':12});
  return doc;
@@ -142,11 +142,9 @@ void main(){
     final p=AppTheme.of(context);
     return Padding(padding:EdgeInsets.all(p.inset),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
      for(final group in [ ['Without live link (02)','Example portfolio','Mobile layout'], ['With live link (02)','Web workspace','Design library'] ])...[
-       AtomSurface(padding:EdgeInsets.all(p.inset),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        Text(group[0],style:AppTheme.display(context,fontSize:20,fontWeight:FontWeight.w700)),
-        for(final title in group.skip(1))...[
-          SizedBox(height:p.rowGap),AtomProjectRow(title:title,subtitle:'Portfolio / Website',imageUrl:'',hasLiveLink:group[0].startsWith('With live'),onTap:(){},onLongPress:(){})],
-       ])),
+       AtomProjectGroup(heading:group[0],rows:[
+         for(final title in group.skip(1))AtomProjectRow(title:title,subtitle:'Portfolio / Website',imageUrl:'',hasLiveLink:group[0].startsWith('With live'),onTap:(){},onLongPress:(){}),
+       ]),
        SizedBox(height:p.space),
      ],
     ]));
