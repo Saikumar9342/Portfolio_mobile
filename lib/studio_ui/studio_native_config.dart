@@ -5,7 +5,7 @@ import 'dart:convert';
 const nativeGeometryDefaults = <String,int>{
   'cardRadiusPx':24,'nestedRadiusPx':12,'buttonRadiusPx':28,'fieldRadiusPx':16,
   'iconRadiusPx':999,'navHeightPx':60,'navButtonDiameterPx':52,
-  'navActiveWidthPx':116,'navOutlinePx':4,'navBridgePx':12,'navGapPx':0,
+  'navActiveWidthPx':116,'navOutlinePx':4,'navBridgePx':22,'navGapPx':6,
   'contentInsetPx':16,'sectionGapPx':16,'rowGapPx':8,
 };
 const nativeGeometryBounds = <String,(int,int)>{

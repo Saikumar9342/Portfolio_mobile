@@ -98,8 +98,10 @@ void main(){
   expect(mats.first.shape,isA<ContinuousRectangleBorder>());
   expect((mats.first.shape as ContinuousRectangleBorder).borderRadius,BorderRadius.circular(42));
   expect((mats[1].shape as ContinuousRectangleBorder).borderRadius,BorderRadius.circular(22));
-  final nav=tester.widget<Material>(find.byKey(const ValueKey('atom-nav-item-1')));
-  expect((nav.shape as StadiumBorder).side.width,2);
+  final nav=tester.widget<Material>(find.byKey(const ValueKey('atom-nav-surface-1')));
+  expect((nav.shape as StadiumBorder).side,BorderSide.none);
+  final outline=tester.widget<Padding>(find.byKey(const ValueKey('atom-nav-outline-1')));
+  expect(outline.padding,const EdgeInsets.all(2));
   expect(tester.getSize(find.byKey(const ValueKey('atom-nav-item-1'))).width,110);
   final context=tester.element(find.text('Group'));
   expect(AppTheme.of(context).motion(context),Duration.zero);
@@ -166,9 +168,22 @@ void main(){
    bottomNavigationBar:AtomNavigation(selectedIndex:1,onSelected:(_){}),
   )),reviewFont:hasFont));
   await tester.pumpAndSettle();expect(tester.takeException(),isNull);
+  final dock=tester.getRect(find.byKey(const ValueKey('atom-nav-silhouette')));
+  expect(dock.width,290);
+  final origin=tester.getTopLeft(find.byKey(key));
+  // Sample the actual rendered gap at the first concave neck. Three points
+  // across the waist must be primary cobalt: separate touching circles fail.
+  final seam=Offset(dock.left+52+3,dock.top+26)-origin;
   await tester.runAsync(()async{
     final boundary=key.currentContext!.findRenderObject() as RenderRepaintBoundary;
     final image=await boundary.toImage(pixelRatio:2);
+    final rgba=await image.toByteData(format:ui.ImageByteFormat.rawRgba);
+    for(final dy in [-8,0,8]){
+      final ix=(seam.dx*2).round(),iy=((seam.dy+dy)*2).round();
+      final start=(iy*image.width+ix)*4;
+      expect([for(int i=0;i<4;i++)rgba!.getUint8(start+i)],[0x34,0x48,0xC5,0xFF],
+        reason:'A continuous cobalt bridge covers the visible neck');
+    }
     final bytes=await image.toByteData(format:ui.ImageByteFormat.png);
     final directory=Directory('build/native-review');await directory.create(recursive:true);
     await File('${directory.path}/atom-projects.png').writeAsBytes(bytes!.buffer.asUint8List());
