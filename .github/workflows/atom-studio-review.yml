@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '4bafdc1e168cb8ebd33fc9fe5acfaf5dac00ff0d'
+          test "$(git rev-parse HEAD^)" = '03a67706b6c12b982fc8753c2bef477050675747'
           test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/atom-studio-review.yml'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -f lib/studio_ui/studio_ui_config.dart
