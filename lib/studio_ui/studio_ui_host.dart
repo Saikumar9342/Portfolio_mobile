@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'studio_ui_config.dart';
 import 'studio_brand_config.dart';
 import 'studio_design_config.dart';
+import 'studio_native_config.dart';
 import 'studio_ui_transport_stub.dart'
     if (dart.library.io) 'studio_ui_transport_io.dart';
 
@@ -15,6 +16,7 @@ class StudioUiHost extends StatefulWidget {
   final Future<String?> Function()? loader;
   final Future<String?> Function()? brandLoader;
   final Future<String?> Function()? designLoader;
+  final Future<String?> Function()? nativeLoader;
   const StudioUiHost({
     super.key,
     required this.product,
@@ -22,6 +24,7 @@ class StudioUiHost extends StatefulWidget {
     this.loader,
     this.brandLoader,
     this.designLoader,
+    this.nativeLoader,
   });
 
   static StudioUiSettings of(BuildContext context) =>
@@ -36,6 +39,10 @@ class StudioUiHost extends StatefulWidget {
       context.dependOnInheritedWidgetOfExactType<_StudioUiScope>()?.design ??
       const StudioDesignSettings.defaults();
 
+  static StudioNativeSettings nativeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_StudioUiScope>()?.native ??
+      const StudioNativeSettings.defaults();
+
   @override
   State<StudioUiHost> createState() => _StudioUiHostState();
 }
@@ -45,6 +52,7 @@ class _StudioUiHostState extends State<StudioUiHost>
   StudioUiSettings _settings = const StudioUiSettings.defaults();
   StudioBrandSettings _brand = const StudioBrandSettings.defaults();
   StudioDesignSettings _design = const StudioDesignSettings.defaults();
+  StudioNativeSettings _native = const StudioNativeSettings.defaults();
   Timer? _timer;
   bool _fetching = false;
 
@@ -67,7 +75,7 @@ class _StudioUiHostState extends State<StudioUiHost>
     if (_fetching) return;
     _fetching = true;
     try {
-      await Future.wait([_refreshUi(), if (widget.product == 'atom') ...[_refreshBrand(),_refreshDesign()]]);
+      await Future.wait([_refreshUi(), if (widget.product == 'atom') ...[_refreshBrand(),_refreshDesign(),_refreshNative()]]);
     } finally {
       _fetching = false;
     }
@@ -107,6 +115,16 @@ class _StudioUiHostState extends State<StudioUiHost>
     }catch(_){ /* retain last valid independent design revision */ }
   }
 
+  Future<void> _refreshNative() async {
+    try {
+      final raw=await (widget.nativeLoader??fetchPublishedStudioNative)();
+      if(raw==null||!mounted)return;
+      final next=StudioNativeSettings.parse(raw);
+      if(next.revision<=_native.revision)return;
+      setState(()=>_native=next);
+    } catch (_) { /* retain last validated native revision */ }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -129,6 +147,7 @@ class _StudioUiHostState extends State<StudioUiHost>
     settings: _settings,
     brand: _brand,
     design: _design,
+    native: _native,
     child: Builder(builder: (context) => widget.builder(context, _settings)),
   );
 }
@@ -137,8 +156,9 @@ class _StudioUiScope extends InheritedWidget {
   final StudioUiSettings settings;
   final StudioBrandSettings brand;
   final StudioDesignSettings design;
-  const _StudioUiScope({required this.settings, required this.brand, required this.design, required super.child});
+  final StudioNativeSettings native;
+  const _StudioUiScope({required this.settings, required this.brand, required this.design, required this.native, required super.child});
   @override
   bool updateShouldNotify(_StudioUiScope oldWidget) =>
-      oldWidget.settings != settings || oldWidget.brand != brand || oldWidget.design != design;
+      oldWidget.settings != settings || oldWidget.brand != brand || oldWidget.design != design || oldWidget.native != native;
 }

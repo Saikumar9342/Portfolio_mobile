@@ -1,26 +1,27 @@
 import 'package:flutter/material.dart';
 
 import 'studio_ui_config.dart';
+import 'studio_native_config.dart';
 import '../theme/app_theme.dart';
 import 'studio_ui_host.dart';
 
 /// Preserve existing data/auth/navigation. Only four scoped visual families.
-ThemeData applyStudioUiTheme(ThemeData base, StudioUiSettings settings) {
+ThemeData applyStudioUiTheme(ThemeData base, StudioUiSettings settings,{StudioNativeSettings native=const StudioNativeSettings.defaults()}) {
   if (settings.values.isEmpty) return base;
   final original = base.inputDecorationTheme;
   final input = settings['inputStyle'];
-  final r = settings['radius'];
+  final r = native.revision>0?null:settings['radius'];
   InputBorder? resize(InputBorder? border) {
     if (border is OutlineInputBorder && r != null) {
       return border.copyWith(
-          borderRadius: BorderRadius.circular(settings.radius(16)));
+          borderRadius: BorderRadius.circular(settings.radius(border.borderRadius.topLeft.x)));
     }
     return border;
   }
   final outlined = input == 'outlined';
   final existing = original.border;
   final fallbackRadius = existing is OutlineInputBorder ? existing.borderRadius.topLeft.x : 16.0;
-  final shape = BorderRadius.circular(settings.radius(fallbackRadius));
+  final shape = BorderRadius.circular(native.revision>0?native.px('fieldRadiusPx'):settings.radius(fallbackRadius));
   final neutral = base.colorScheme.onSurface.withValues(alpha: .45);
   final normal = OutlineInputBorder(
       borderRadius: shape, borderSide: BorderSide(color: neutral));
@@ -50,7 +51,8 @@ BoxDecoration studioUiCard({
   bool semantic = false,
 }) {
   final config = StudioUiHost.of(context);
-  final corner = BorderRadius.circular(config.radius(semantic?radius:AppTheme.of(context).radius));
+  final native=StudioUiHost.nativeOf(context);
+  final corner = BorderRadius.circular(native.revision>0?(semantic?radius:AppTheme.of(context).radius):config.radius(semantic?radius:AppTheme.of(context).radius));
   final option = semantic ? null : config['cardStyle'];
   if (config['radius'] == null && option == null) return original.copyWith(borderRadius:corner);
   final theme = Theme.of(context);
@@ -80,9 +82,9 @@ ButtonStyle? studioUiPrimaryStyle(BuildContext context, {required Color primary,
   final config = StudioUiHost.of(context);
   if (semantic || !enabled) return original;
   final option = config['buttonStyle'];
-  
+
   final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(config.radius(AppTheme.of(context).radius)));
+      borderRadius: BorderRadius.circular(StudioUiHost.nativeOf(context).revision>0?AppTheme.of(context).buttonRadius:config.radius(AppTheme.of(context).buttonRadius)));
   final result = (original ?? const ButtonStyle()).copyWith(
     shape: WidgetStatePropertyAll(shape),
   );

@@ -66,11 +66,12 @@ class MyApp extends StatelessWidget {
       builder: (context, ui) {
       final brand = StudioUiHost.brandOf(context);
       final design = StudioUiHost.designOf(context);
+      final native = StudioUiHost.nativeOf(context);
       return MaterialApp(
       title: brand.displayName ?? 'Atom Portfolio',
       debugShowCheckedModeBanner: false,
-      theme: applyStudioUiTheme(AppTheme.fromStudio(design,reduced:brand.motion=='reduced'), ui),
-      themeAnimationDuration: (brand.motion == 'reduced'||design.reduced) ? Duration.zero : const Duration(milliseconds: 200),
+      theme: applyStudioUiTheme(AppTheme.fromStudio(design,native:native,reduced:brand.motion=='reduced'), ui,native:native),
+      themeAnimationDuration: native.duration(reduced:brand.motion=='reduced'||design.reduced||ui['motion']=='reduced'),
       home: const _AuthWrapper(),
       routes: {
         '/home': (context) => const HomeScreen(),

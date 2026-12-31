@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import '../studio_ui/studio_design_config.dart';
 import '../studio_ui/studio_ui_host.dart';
+import '../studio_ui/studio_native_config.dart';
 
 Color _hex(String value)=>Color(int.parse('FF${value.substring(1)}',radix:16));
 
 /// One native semantic palette backed by the validated published Studio design.
-/// Signal values exist only as a safe cold-start / offline fallback.
+/// The Studio-exported snapshot is the safe cold-start/offline fallback.
 class AtomPalette {
   final ThemeData theme;
   final StudioDesignSettings design;
-  const AtomPalette(this.theme,this.design);
+  final StudioNativeSettings native;
+  const AtomPalette(this.theme,this.design,this.native);
   Color get primaryColor=>theme.colorScheme.primary;
   Color get primaryForeground=>theme.colorScheme.onPrimary;
   Color get accentColor=>theme.colorScheme.secondary;
@@ -23,18 +25,34 @@ class AtomPalette {
   Color get borderColor=>theme.colorScheme.outline;
   Color get errorColor=>theme.colorScheme.error;
   Color get successColor=>theme.brightness==Brightness.light?const Color(0xFF17643E):const Color(0xFF8BE0A6);
-  double get radius=>design.radius;
-  double get space=>design.space;
+  double get radius=>native.cardShape=='square'?0:native.px('cardRadiusPx');
+  double get nestedRadius=>native.cardShape=='square'?0:native.px('nestedRadiusPx');
+  double get buttonRadius=>native.px('buttonRadiusPx');
+  double get fieldRadius=>native.px('fieldRadiusPx');
+  double get iconRadius=>native.px('iconRadiusPx');
+  double get space=>native.px('sectionGapPx');
+  double get inset=>native.px('contentInsetPx');
+  double get rowGap=>native.px('rowGapPx');
+  ShapeBorder cardShape({bool nested=false,BorderSide side=BorderSide.none}){
+    final r=BorderRadius.circular(nested?nestedRadius:radius);
+    return native.cardShape=='squircle'?ContinuousRectangleBorder(borderRadius:r,side:side):
+      RoundedRectangleBorder(borderRadius:r,side:side);
+  }
+  BorderRadius thumbnailRadius(double side)=>BorderRadius.circular(
+    native.thumbShape=='square'?0:native.thumbShape=='circle'?side/2:nestedRadius);
+  Duration motion(BuildContext context)=>native.duration(reduced:design.reduced||
+    StudioUiHost.brandOf(context).motion=='reduced'||StudioUiHost.of(context)['motion']=='reduced'||
+    MediaQuery.disableAnimationsOf(context));
 }
 class AppTheme {
-  static AtomPalette of(BuildContext context)=>AtomPalette(Theme.of(context),StudioUiHost.designOf(context));
+  static AtomPalette of(BuildContext context)=>AtomPalette(Theme.of(context),StudioUiHost.designOf(context),StudioUiHost.nativeOf(context));
 
   static TextStyle display(BuildContext context,{double? fontSize,FontWeight? fontWeight,Color? color,double? letterSpacing,double? height,TextDecoration? decoration})=>
     (Theme.of(context).textTheme.headlineSmall??const TextStyle()).copyWith(fontSize:fontSize,fontWeight:fontWeight,color:color,letterSpacing:letterSpacing,height:height,decoration:decoration);
   static TextStyle body(BuildContext context,{double? fontSize,FontWeight? fontWeight,Color? color,double? letterSpacing,double? height,TextDecoration? decoration})=>
     (Theme.of(context).textTheme.bodyMedium??const TextStyle()).copyWith(fontSize:fontSize,fontWeight:fontWeight,color:color,letterSpacing:letterSpacing,height:height,decoration:decoration);
 
-  static ThemeData fromStudio(StudioDesignSettings design,{bool reduced=false}) {
+  static ThemeData fromStudio(StudioDesignSettings design,{StudioNativeSettings native=const StudioNativeSettings.defaults(),bool reduced=false}) {
     final background=_hex(design.color('background')),surface=_hex(design.color('surface'));
     final foreground=_hex(design.color('foreground')),surfaceForeground=_hex(design.color('surfaceForeground'));
     final primary=_hex(design.color('primary')),onPrimary=_hex(design.color('primaryForeground'));
@@ -45,13 +63,17 @@ class AppTheme {
       primary:primary,onPrimary:onPrimary,secondary:accent,onSecondary:onAccent,
       surface:surface,onSurface:surfaceForeground,surfaceContainer:muted,
       onSurfaceVariant:onMuted,outline:border,outlineVariant:border);
-    final radius=BorderRadius.circular(design.radius);
+    final radius=BorderRadius.circular(native.cardShape=='square'?0:native.px('cardRadiusPx'));
+    final buttonRadius=BorderRadius.circular(native.px('buttonRadiusPx'));
+    final fieldRadius=BorderRadius.circular(native.px('fieldRadiusPx'));
+    final ShapeBorder cardShape=native.cardShape=='squircle'
+      ?ContinuousRectangleBorder(borderRadius:radius):RoundedRectangleBorder(borderRadius:radius);
     final displayFont=design.font=='jersey-15'?'Jersey 15':null;
     final base=ThemeData(useMaterial3:true,brightness:brightness,colorScheme:scheme,
       primaryColor:primary,scaffoldBackgroundColor:background,dividerColor:border,
       visualDensity:VisualDensity.standard);
     final texts=base.textTheme.apply(bodyColor:surfaceForeground,displayColor:foreground);
-    final input=OutlineInputBorder(borderRadius:radius,borderSide:BorderSide(color:border));
+    final input=OutlineInputBorder(borderRadius:fieldRadius,borderSide:BorderSide(color:border));
     return base.copyWith(
       textTheme:texts.copyWith(
         headlineSmall:TextStyle(fontFamily:displayFont,fontSize:26,fontWeight:FontWeight.w800,color:foreground,letterSpacing:-.8),
@@ -60,21 +82,21 @@ class AppTheme {
         bodyLarge:TextStyle(fontSize:16,color:surfaceForeground,height:1.45)),
       appBarTheme:AppBarTheme(backgroundColor:background,foregroundColor:foreground,surfaceTintColor:Colors.transparent,elevation:0,centerTitle:false,
         titleTextStyle:TextStyle(fontFamily:displayFont,fontSize:22,fontWeight:FontWeight.w800,color:foreground),iconTheme:IconThemeData(color:foreground)),
-      inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:surface,contentPadding:EdgeInsets.symmetric(horizontal:design.space,vertical:design.space*.88),
+      inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:surface,contentPadding:EdgeInsets.symmetric(horizontal:native.px('contentInsetPx'),vertical:native.px('rowGapPx')+4),
         border:input,enabledBorder:input,focusedBorder:input.copyWith(borderSide:BorderSide(color:primary,width:2)),
         hintStyle:TextStyle(color:onMuted),labelStyle:TextStyle(color:surfaceForeground)),
       elevatedButtonTheme:ElevatedButtonThemeData(style:ElevatedButton.styleFrom(backgroundColor:primary,foregroundColor:onPrimary,elevation:0,
-        minimumSize:const Size(48,48),shape:RoundedRectangleBorder(borderRadius:radius),
+        minimumSize:const Size(48,48),shape:RoundedRectangleBorder(borderRadius:buttonRadius),
         textStyle:const TextStyle(fontWeight:FontWeight.w700,fontSize:15))),
       cardTheme:CardThemeData(color:surface,elevation:0,surfaceTintColor:Colors.transparent,
-        shape:RoundedRectangleBorder(borderRadius:radius,side:BorderSide(color:border)),margin:EdgeInsets.only(bottom:design.space)),
-      floatingActionButtonTheme:FloatingActionButtonThemeData(backgroundColor:primary,foregroundColor:onPrimary,elevation:0,shape:RoundedRectangleBorder(borderRadius:radius)),
-      dialogTheme:DialogThemeData(backgroundColor:surface,shape:RoundedRectangleBorder(borderRadius:radius)),
+        shape:cardShape,margin:EdgeInsets.only(bottom:native.px('sectionGapPx'))),
+      floatingActionButtonTheme:FloatingActionButtonThemeData(backgroundColor:primary,foregroundColor:onPrimary,elevation:0,shape:RoundedRectangleBorder(borderRadius:buttonRadius)),
+      dialogTheme:DialogThemeData(backgroundColor:surface,shape:cardShape),
       navigationBarTheme:NavigationBarThemeData(backgroundColor:surface,indicatorColor:accent,indicatorShape:RoundedRectangleBorder(borderRadius:radius),
         labelTextStyle:WidgetStatePropertyAll(TextStyle(fontSize:12,fontWeight:FontWeight.w600,color:surfaceForeground))),
       progressIndicatorTheme:ProgressIndicatorThemeData(color:primary),
       textSelectionTheme:TextSelectionThemeData(cursorColor:primary,selectionColor:accent,selectionHandleColor:primary),
-      pageTransitionsTheme:reduced||design.reduced?const PageTransitionsTheme(builders:{TargetPlatform.android:_InstantTransition(),TargetPlatform.iOS:_InstantTransition()}):base.pageTransitionsTheme,
+      pageTransitionsTheme:reduced||design.reduced||native.motionDurationMs==0?const PageTransitionsTheme(builders:{TargetPlatform.android:_InstantTransition(),TargetPlatform.iOS:_InstantTransition()}):base.pageTransitionsTheme,
     );
   }
 }

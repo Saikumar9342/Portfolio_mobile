@@ -13,10 +13,14 @@ import '../widgets/gradient_card.dart';
 import '../widgets/action_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/tutorial_overlay.dart';
+import '../widgets/atom_section_navigation.dart';
+import '../widgets/atom_project_row.dart';
+import '../widgets/atom_surface.dart';
 
 class ProjectsScreen extends StatefulWidget {
   final String? languageCode;
-  const ProjectsScreen({super.key, this.languageCode});
+  final bool showTabBar;
+  const ProjectsScreen({super.key, this.languageCode,this.showTabBar=false});
 
   @override
   State<ProjectsScreen> createState() => _ProjectsScreenState();
@@ -26,6 +30,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   final FirestoreService _service = FirestoreService();
   final Set<String> _selectedProjectIds = {};
   bool _isSelectionMode = false;
+  bool _searching=false;
+  String _query='';
   bool _showTutorial = false;
   final GlobalKey<TutorialOverlayState> _tutorialKey = GlobalKey();
   final GlobalKey _addProjectKey = GlobalKey();
@@ -140,6 +146,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final isAdmin = _service.isCurrentUserAdmin;
 
     return Scaffold(
+      bottomNavigationBar:widget.showTabBar?const AtomSectionNavigation(selectedIndex:1):null,
       backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       body: CustomScrollView(
         slivers: [
@@ -148,7 +155,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             pinned: true,
             snap: true,
             centerTitle: false,
-            title: Text(
+            title: _searching&&!_isSelectionMode?TextField(
+              autofocus:true,onChanged:(value)=>setState(()=>_query=value.trim().toLowerCase()),
+              decoration:const InputDecoration(hintText:'Search projects',prefixIcon:Icon(Icons.search)),
+            ):Text(
               _isSelectionMode
                   ? '${_selectedProjectIds.length} Selected'
                   : 'Projects',
@@ -169,12 +179,15 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                       size: 28, color: AppTheme.of(context).errorColor),
                   onPressed: _deleteSelectedProjects,
                 )
-              else
-                IconButton(
+              else ...[
+                AtomRoundAction(icon:_searching?Icons.close:Icons.search,tooltip:_searching?'Close search':'Search projects',
+                  primary:true,onTap:()=>setState((){_searching=!_searching;_query='';})),
+                SizedBox(width:AppTheme.of(context).rowGap),
+                AtomRoundAction(
                   key: _addProjectKey,
-                  icon: Icon(Icons.add_circle_outline,
-                      size: 32, color: AppTheme.of(context).primaryColor),
-                  onPressed: () {
+                  icon: Icons.add,
+                  tooltip:'Add project',
+                  onTap: () {
                     if (_showTutorial) {
                       _tutorialKey.currentState?.completeStep('add_project');
                       Future.delayed(const Duration(milliseconds: 500), () {
@@ -197,7 +210,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     }
                   },
                 ),
-              const SizedBox(width: 16),
+              ],
+              SizedBox(width: AppTheme.of(context).inset),
             ],
           ),
           StreamBuilder<QuerySnapshot>(
@@ -231,7 +245,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 return _buildEmptyView();
               }
 
-              return _buildProjectList(docs);
+              final filtered=docs.where((doc){
+                final data=doc.data() as Map<String,dynamic>;
+                return [data['title'],data['category'],data['description']].join(' ').toLowerCase().contains(_query);
+              }).toList();
+              if(filtered.isEmpty)return const SliverFillRemaining(child:Center(child:Text('No matching projects')));
+              return _buildProjectList(filtered);
             },
           ),
         ],
@@ -268,23 +287,27 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   Widget _buildProjectList(List<QueryDocumentSnapshot> docs) {
-    final palette=AppTheme.of(context),gap=StudioUiHost.of(context).spacing(palette.space);
-    return SliverPadding(padding:EdgeInsets.all(gap),sliver:SliverLayoutBuilder(
-      builder:(context,constraints){
-        final largeText=MediaQuery.textScalerOf(context).scale(1)>1.3;
-        final width=constraints.crossAxisExtent;
-        final cols=largeText||width<315?1:width>=810?3:2;
-        return SliverGrid(delegate:SliverChildBuilderDelegate((context,index){
-          final doc=docs[index],data=doc.data() as Map<String,dynamic>,selected=_selectedProjectIds.contains(doc.id);
-          return _ProjectCard(docId:doc.id,data:data,isSelected:selected,selectionMode:_isSelectionMode,
-            onTap:(){if(_isSelectionMode){_toggleSelection(doc.id);}else{
-              Navigator.push(context,MaterialPageRoute(builder:(_)=>ProjectEditorScreen(
-                docId:doc.id,initialData:data,languageCode:widget.languageCode)));}},
-            onLongPress:()=>_enterSelectionMode(doc.id),onDelete:()=>_confirmDelete(context,doc.id));
-        },childCount:docs.length),gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount:cols,crossAxisSpacing:gap*.75,mainAxisSpacing:gap*.75,
-          mainAxisExtent:cols==1?290:242));
-      }));
+    final p=AppTheme.of(context);
+    final noLink=docs.where((doc)=>((doc.data() as Map<String,dynamic>)['liveLink']??'').toString().trim().isEmpty).toList();
+    final hasLink=docs.where((doc)=>!noLink.contains(doc)).toList();
+    final entries=<Object>[
+      if(noLink.isNotEmpty)...['Without live link (${noLink.length})',...noLink],
+      if(hasLink.isNotEmpty)...['With live link (${hasLink.length})',...hasLink],
+    ];
+    return SliverPadding(padding:EdgeInsets.fromLTRB(p.inset,p.rowGap,p.inset,p.space),
+      sliver:SliverList(delegate:SliverChildBuilderDelegate((context,index){
+        final entry=entries[index];
+        if(entry is String)return Padding(padding:EdgeInsets.fromLTRB(0,p.space,0,p.rowGap),
+          child:Text(entry,style:AppTheme.display(context,fontSize:19,fontWeight:FontWeight.w700)));
+        final doc=entry as QueryDocumentSnapshot,data=doc.data() as Map<String,dynamic>;
+        final selected=_selectedProjectIds.contains(doc.id);
+        return Padding(padding:EdgeInsets.only(bottom:p.rowGap),child:_ProjectCard(
+          docId:doc.id,data:data,isSelected:selected,selectionMode:_isSelectionMode,
+          onTap:(){if(_isSelectionMode){_toggleSelection(doc.id);}else{
+            Navigator.push(context,MaterialPageRoute(builder:(_)=>ProjectEditorScreen(
+              docId:doc.id,initialData:data,languageCode:widget.languageCode)));}},
+          onLongPress:()=>_enterSelectionMode(doc.id),onDelete:()=>_confirmDelete(context,doc.id)));
+      },childCount:entries.length)));
   }
 
   void _confirmDelete(BuildContext context, String docId) {
@@ -319,37 +342,20 @@ class _ProjectCard extends StatelessWidget {
  const _ProjectCard({required this.docId,required this.data,required this.onTap,required this.onLongPress,required this.onDelete,required this.selectionMode,this.isSelected=false});
  String _text(String key)=>(data[key]??'').toString();
  @override Widget build(BuildContext context){
-   final p=AppTheme.of(context),ui=StudioUiHost.of(context),radius=ui.radius(p.radius),gap=ui.spacing(p.space);
-   final image=_text('imageUrl'),title=_text('title').isEmpty?'Untitled':_text('title');
-   final tags=(data['techStack'] is List?data['techStack'] as List:const []).map((tag)=>tag.toString()).where((tag)=>tag.isNotEmpty).take(2).join(' · ');
-   return Semantics(selected:isSelected,button:true,label:title,child:Material(color:p.surfaceColor,borderRadius:BorderRadius.circular(radius),child:InkWell(
-    onTap:onTap,onLongPress:onLongPress,borderRadius:BorderRadius.circular(radius),
-    child:Container(decoration:studioUiCard(context:context,radius:radius,original:BoxDecoration(color:p.surfaceColor,borderRadius:BorderRadius.circular(radius),border:Border.all(color:isSelected?p.primaryColor:p.borderColor,width:isSelected?2:1))),
-      clipBehavior:Clip.antiAlias,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Expanded(child:Stack(fit:StackFit.expand,children:[
-          if(image.startsWith('http'))Hero(tag:'project_image_$docId',child:LayoutBuilder(builder:(context,box)=>Image.network(image,
-            fit:BoxFit.cover,cacheWidth:(box.maxWidth*MediaQuery.devicePixelRatioOf(context)).round().clamp(180,1200).toInt(),
-            errorBuilder:(_,__,___)=>_placeholder(context),frameBuilder:(context,child,frame,sync)=>sync||frame!=null?child:_placeholder(context))))
-          else _placeholder(context),
-          if(isSelected)Positioned(top:8,right:8,child:CircleAvatar(radius:15,backgroundColor:p.primaryColor,foregroundColor:p.primaryForeground,child:const Icon(Icons.check,size:18))),
-        ])),
-        Padding(padding:EdgeInsets.fromLTRB(gap*.65,gap*.5,gap*.25,gap*.5),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
-            Text(title,maxLines:2,overflow:TextOverflow.ellipsis,style:AppTheme.display(context,fontSize:15,fontWeight:FontWeight.w800)),
-            const SizedBox(height:4),Text(_text('category').isNotEmpty?_text('category'):(tags.isEmpty?'Project':tags),
-              maxLines:1,overflow:TextOverflow.ellipsis,style:AppTheme.body(context,fontSize:11,color:p.textSecondary)),
-          ])),
-          if(!selectionMode)PopupMenuButton<String>(tooltip:'Project actions',icon:Icon(Icons.more_horiz,color:p.textSecondary),onSelected:(action){
-            switch(action){case 'live':_launchURL(_text('liveLink'));break;case 'github':_launchURL(_text('githubLink'));break;case 'delete':onDelete();break;}
-          },itemBuilder:(_)=>[
-            if(_text('liveLink').isNotEmpty)const PopupMenuItem(value:'live',child:Text('Visit site')),
-            if(_text('githubLink').isNotEmpty)const PopupMenuItem(value:'github',child:Text('GitHub')),
-            PopupMenuItem(value:'delete',child:Text('Delete',style:TextStyle(color:p.errorColor))),
-          ]),
-        ])),
-      ])))));
+   final p=AppTheme.of(context);
+   final title=_text('title').isEmpty?'Untitled':_text('title');
+   final tags=(data['techStack'] is List?data['techStack'] as List:const []).map((tag)=>tag.toString()).where((tag)=>tag.isNotEmpty).take(2).join(' / ');
+   return AtomProjectRow(title:title,subtitle:_text('category').isNotEmpty?_text('category'):(tags.isEmpty?'Project':tags),
+     imageUrl:_text('imageUrl'),hasLiveLink:_text('liveLink').trim().isNotEmpty,
+     selected:isSelected,selectionMode:selectionMode,onTap:onTap,onLongPress:onLongPress,
+     menu:PopupMenuButton<String>(tooltip:'Project actions',icon:Icon(Icons.more_horiz,color:p.textSecondary),onSelected:(action){
+      switch(action){case 'live':_launchURL(_text('liveLink'));break;case 'github':_launchURL(_text('githubLink'));break;case 'delete':onDelete();break;}
+     },itemBuilder:(_)=>[
+      if(_text('liveLink').isNotEmpty)const PopupMenuItem(value:'live',child:Text('Visit site')),
+      if(_text('githubLink').isNotEmpty)const PopupMenuItem(value:'github',child:Text('GitHub')),
+      PopupMenuItem(value:'delete',child:Text('Delete',style:TextStyle(color:p.errorColor))),
+     ]));
  }
- Widget _placeholder(BuildContext context){final p=AppTheme.of(context);return Container(color:p.accentColor,child:Center(child:Icon(Icons.grid_view_rounded,size:42,color:p.accentForeground.withValues(alpha:.65))));}
  void _launchURL(String url) async {
    final uri=Uri.tryParse(url);
    if(uri==null||!(uri.scheme=='https'||uri.scheme=='http'))return;

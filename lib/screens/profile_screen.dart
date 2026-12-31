@@ -8,9 +8,11 @@ import '../widgets/action_dialog.dart';
 import 'domain_settings_screen.dart';
 import '../services/firestore_service.dart';
 import 'payment_screen.dart';
+import '../widgets/atom_section_navigation.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final bool showTabBar;
+  const ProfileScreen({super.key,this.showTabBar=false});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -160,6 +162,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
+      bottomNavigationBar:widget.showTabBar?const AtomSectionNavigation(selectedIndex:3):null,
       backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
@@ -173,11 +176,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: AppTheme.of(context).textPrimary),
               onPressed: () => Navigator.pop(context),
             ),
-            title: const SizedBox.shrink(),
+            title: const Text('Profile'),
             centerTitle: false,
           ),
           SliverPadding(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(AppTheme.of(context).inset),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 Center(
@@ -187,20 +190,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         width: 100,
                         height: 100,
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            colors: [AppTheme.of(context).primaryColor, AppTheme.of(context).accentColor],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppTheme.of(context).primaryColor
-                                  .withValues(alpha: 0.3),
-                              blurRadius: 20,
-                              spreadRadius: 5,
-                            )
-                          ],
+                          borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
+                          color: AppTheme.of(context).accentColor,
                         ),
                         child: Center(
                           child: Text(
@@ -210,7 +201,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 .toUpperCase(),
                             style: AppTheme.display(context, fontSize: 40,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.of(context).textPrimary,
+                              color: AppTheme.of(context).accentForeground,
                             ),
                           ),
                         ),
@@ -264,7 +255,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       disabledBackgroundColor:
                           AppTheme.of(context).primaryColor.withValues(alpha: 0.5),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius),
                       ),
                     ),
                     child: _isLoading
@@ -382,7 +373,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: AppTheme.of(context).inputFillColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius),
         border: Border.all(
           color: isEditing ? AppTheme.of(context).primaryColor : AppTheme.of(context).borderColor,
         ),
@@ -444,12 +435,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius),
             border: Border.all(color: color.withValues(alpha: 0.1)),
           ),
           child: Row(

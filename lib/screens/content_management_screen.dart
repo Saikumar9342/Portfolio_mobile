@@ -5,19 +5,20 @@ import 'content_editor_screen.dart';
 import 'skills_manager_screen.dart';
 import 'language_list_screen.dart';
 import '../services/entitlement_service.dart';
+import '../widgets/atom_section_navigation.dart';
 
 class ContentManagementScreen extends StatelessWidget {
-  const ContentManagementScreen({super.key});
+  final bool showTabBar;
+  const ContentManagementScreen({super.key,this.showTabBar=false});
 
   @override
   Widget build(BuildContext context) {
     final entitlementFuture = EntitlementService().getCurrentEntitlement();
     return Scaffold(
+      bottomNavigationBar:showTabBar?const AtomSectionNavigation(selectedIndex:2):null,
       backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
-          // Animated Background (matching HomeScreen style)
-          const _BackgroundGlows(),
 
           CustomScrollView(
             slivers: [
@@ -30,7 +31,7 @@ class ContentManagementScreen extends StatelessWidget {
                   onPressed: () => Navigator.pop(context),
                 ),
                 title: Text(
-                  "Content Hub",
+                  "Content",
                   style: AppTheme.display(context, fontWeight: FontWeight.bold,
                     color: AppTheme.of(context).textPrimary,
                   ),
@@ -38,7 +39,7 @@ class ContentManagementScreen extends StatelessWidget {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(AppTheme.of(context).inset),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -48,7 +49,7 @@ class ContentManagementScreen extends StatelessWidget {
                           fontSize: 14,
                         ),
                       ),
-                      const SizedBox(height: 32),
+                      SizedBox(height: AppTheme.of(context).space),
                       FutureBuilder(
                         future: entitlementFuture,
                         builder: (context, snapshot) {
@@ -174,12 +175,12 @@ class ContentManagementScreen extends StatelessWidget {
         ListTile(
           onTap: onTap,
           contentPadding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              EdgeInsets.symmetric(horizontal: AppTheme.of(context).inset, vertical: AppTheme.of(context).rowGap),
           leading: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
             ),
             child: Icon(icon, color: AppTheme.of(context).primaryColor, size: 24),
           ),
@@ -193,11 +194,11 @@ class ContentManagementScreen extends StatelessWidget {
           subtitle: Text(
             subtitle,
             style: AppTheme.body(context, fontSize: 12,
-              color: AppTheme.of(context).textSecondary.withValues(alpha: 0.6),
+              color: AppTheme.of(context).textSecondary,
             ),
           ),
           trailing: Icon(Icons.chevron_right_rounded,
-              color: AppTheme.of(context).textPrimary.withValues(alpha: 0.2)),
+              color: AppTheme.of(context).textSecondary),
         ),
         if (!isLast)
           Divider(
@@ -216,42 +217,6 @@ class ContentManagementScreen extends StatelessWidget {
       MaterialPageRoute(
         builder: (_) => ContentEditorScreen(docId: docId, title: title),
       ),
-    );
-  }
-}
-
-class _BackgroundGlows extends StatelessWidget {
-  const _BackgroundGlows();
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Positioned(
-          top: -100,
-          right: -50,
-          child: Container(
-            width: 300,
-            height: 300,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppTheme.of(context).primaryColor.withValues(alpha: 0.05),
-            ),
-          ),
-        ),
-        Positioned(
-          bottom: -50,
-          left: -100,
-          child: Container(
-            width: 400,
-            height: 400,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.blueAccent.withValues(alpha: 0.03),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

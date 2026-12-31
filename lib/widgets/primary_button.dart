@@ -61,7 +61,7 @@ class PrimaryButton extends StatelessWidget {
                     text,
                     style: AppTheme.display(context, fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.0,
+                      letterSpacing: 0.0, color: outlined ? primary : foreground,
                     ),
                   ),
                 ],

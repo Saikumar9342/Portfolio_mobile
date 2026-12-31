@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../studio_ui/studio_ui_theme.dart';
 import '../theme/app_theme.dart';
 import '../studio_ui/studio_ui_host.dart';
 import 'projects_screen.dart';
@@ -10,6 +9,8 @@ import 'profile_screen.dart';
 import 'inquiries_screen.dart';
 import '../services/firestore_service.dart';
 import '../widgets/brand_logo.dart';
+import '../widgets/atom_navigation.dart';
+import '../widgets/atom_surface.dart';
 import '../widgets/signal_workspace.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/notification_service.dart';
@@ -130,27 +131,22 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override Widget build(BuildContext context){
-    final palette=AppTheme.of(context),ui=StudioUiHost.of(context),gap=ui.spacing(palette.space),radius=ui.radius(palette.radius);
-    final compact=MediaQuery.sizeOf(context).width<350;
+    final palette=AppTheme.of(context),ui=StudioUiHost.of(context),gap=ui.spacing(palette.space);
+    final inset=palette.inset;
     return Stack(children:[
       Scaffold(backgroundColor:palette.backgroundColor,
-        bottomNavigationBar:NavigationBar(selectedIndex:0,onDestinationSelected:(i){
-          switch(i){case 1:_open(const ProjectsScreen(),tutorialStep:'projects');break;
-            case 2:_open(const ContentManagementScreen());break;case 3:_open(const ProfileScreen());break;}
-        },destinations:const [
-          NavigationDestination(icon:Icon(Icons.home_outlined),selectedIcon:Icon(Icons.home_rounded),label:'Home'),
-          NavigationDestination(icon:Icon(Icons.folder_outlined),label:'Projects'),
-          NavigationDestination(icon:Icon(Icons.edit_outlined),label:'Content'),
-          NavigationDestination(icon:Icon(Icons.person_outline_rounded),label:'Profile'),
-        ]),
+        bottomNavigationBar:AtomNavigation(selectedIndex:0,onSelected:(i){
+          switch(i){case 1:_open(const ProjectsScreen(showTabBar:true),tutorialStep:'projects');break;
+            case 2:_open(const ContentManagementScreen(showTabBar:true));break;case 3:_open(const ProfileScreen(showTabBar:true));break;}
+        }),
         body:CustomScrollView(controller:_scrollController,slivers:[
           SliverAppBar(pinned:true,backgroundColor:palette.backgroundColor,surfaceTintColor:Colors.transparent,automaticallyImplyLeading:false,
             title:Row(children:[const BrandLogo(size:30),SizedBox(width:gap*.5),Text((StudioUiHost.brandOf(context).displayName??'Atom').toUpperCase(),style:AppTheme.display(context,fontSize:20,fontWeight:FontWeight.w900,letterSpacing:1.6))]),
             actions:[StreamBuilder<int>(stream:_service.streamUnreadMessagesCount(),builder:(context,snapshot){
               final count=snapshot.data??0;
               return IconButton(tooltip:count>0?'Inquiries, $count unread':'Inquiries',onPressed:()=>_open(const InquiriesScreen()),icon:Badge(isLabelVisible:count>0, label:Text(count>99?'99+':'$count'),child:const Icon(Icons.notifications_none_rounded)));
-            }),IconButton(tooltip:'Profile',onPressed:()=>_open(const ProfileScreen()),icon:const Icon(Icons.person_outline_rounded)),SizedBox(width:gap*.4)]),
-          SliverPadding(padding:EdgeInsets.fromLTRB(gap,gap*.7,gap,gap),sliver:SliverToBoxAdapter(
+            }),IconButton(tooltip:'Profile',onPressed:()=>_open(const ProfileScreen(showTabBar:true)),icon:const Icon(Icons.person_outline_rounded)),SizedBox(width:gap*.4)]),
+          SliverPadding(padding:EdgeInsets.fromLTRB(inset,palette.rowGap,inset,gap),sliver:SliverToBoxAdapter(
             child:StreamBuilder<DocumentSnapshot<Map<String,dynamic>>>(stream:_service.streamCurrentUserProfile(),builder:(context,snapshot){
               final data=snapshot.data?.data()??{};
               final name=(data['displayName']??data['username']??'').toString();
@@ -158,13 +154,12 @@ class _HomeScreenState extends State<HomeScreen> {
               final displayUrl=url.replaceFirst(RegExp(r'^https?://'),'');
               return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text(name.isEmpty?_greeting:'$_greeting, $name',style:AppTheme.body(context,fontSize:13,fontWeight:FontWeight.w600,color:palette.textSecondary)),
-                SizedBox(height:gap*.5),Text('Your workspace',style:AppTheme.display(context,fontSize:compact?34:39,fontWeight:FontWeight.w900,letterSpacing:-1.5,height:1.05)),
-                SizedBox(height:gap*.35),Text('BUILD  /  UPDATE  /  PUBLISH',style:AppTheme.body(context,fontSize:11,fontWeight:FontWeight.w700,letterSpacing:1.6,color:palette.primaryColor)),
+                SizedBox(height:gap*.5),Text('Your portfolio',style:AppTheme.display(context,fontSize:30,fontWeight:FontWeight.w800,letterSpacing:-.6,height:1.1)),
                 SizedBox(height:gap),SignalPortfolioPanel(name:name.isEmpty?'Your portfolio':name,url:displayUrl,onOpen:url.isEmpty?null:()=>_service.launchURL(url)),
               ]);
             }))),
-          SliverPadding(padding:EdgeInsets.symmetric(horizontal:gap),sliver:SliverToBoxAdapter(child:Container(
-            padding:EdgeInsets.all(gap*.8),decoration:studioUiCard(context:context,radius:radius,original:BoxDecoration(color:palette.surfaceColor,borderRadius:BorderRadius.circular(radius),border:Border.all(color:palette.borderColor))),
+          SliverPadding(padding:EdgeInsets.symmetric(horizontal:inset),sliver:SliverToBoxAdapter(child:AtomSurface(
+            padding:EdgeInsets.all(palette.inset),
             child:Row(children:[
               Expanded(child:SignalMetric(label:'Projects',icon:Icons.folder_outlined,count:_service.streamTotalProjectsCount())),
               Container(height:38,width:1,color:palette.borderColor),SizedBox(width:gap*.5),
@@ -172,15 +167,15 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(height:38,width:1,color:palette.borderColor),SizedBox(width:gap*.5),
               Expanded(child:SignalMetric(label:'Visits',icon:Icons.bar_chart_rounded,count:_service.streamTotalVisitsCount())),
             ])))),
-          SliverPadding(padding:EdgeInsets.fromLTRB(gap,gap,gap,gap),sliver:SliverToBoxAdapter(
+          SliverPadding(padding:EdgeInsets.fromLTRB(inset,gap,inset,gap),sliver:SliverToBoxAdapter(
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text('Manage',style:AppTheme.display(context,fontSize:24,fontWeight:FontWeight.w800)),
               SizedBox(height:gap*.6),
               LayoutBuilder(builder:(context,box){
                 final width=box.maxWidth<300?box.maxWidth:(box.maxWidth-gap*.6)/2;
                 return Wrap(spacing:gap*.6,runSpacing:gap*.6,children:[
-                  SizedBox(width:width,child:SignalActionTile(key:_projectsKey,title:'Manage projects',subtitle:'Your portfolio work',icon:Icons.folder_outlined,onTap:()=>_open(const ProjectsScreen(),tutorialStep:'projects'))),
-                  SizedBox(width:width,child:SignalActionTile(title:'Edit content',subtitle:'Update website information',icon:Icons.edit_note_rounded,onTap:()=>_open(const ContentManagementScreen()))),
+                  SizedBox(width:width,child:SignalActionTile(key:_projectsKey,title:'Manage projects',subtitle:'Your portfolio work',icon:Icons.folder_outlined,onTap:()=>_open(const ProjectsScreen(showTabBar:true),tutorialStep:'projects'))),
+                  SizedBox(width:width,child:SignalActionTile(title:'Edit content',subtitle:'Update website information',icon:Icons.edit_note_rounded,onTap:()=>_open(const ContentManagementScreen(showTabBar:true)))),
                   SizedBox(width:width,child:SignalActionTile(key:_resumeKey,title:'Resume & CV',subtitle:'Upload documents',icon:Icons.description_outlined,onTap:()=>_open(const ResumeUploadScreen(),tutorialStep:'resume'))),
                   SizedBox(width:width,child:SignalActionTile(key:_designKey,title:'Portfolio appearance',subtitle:'Your public website design',icon:Icons.palette_outlined,onTap:()=>_open(const DesignEngineScreen(),tutorialStep:'design'))),
                 ]);

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "publishedAt": "2026-01-01T00:00:00.000Z",
+  "products": {
+    "atom": {
+      "geometry": {
+        "cardRadiusPx": 24,
+        "nestedRadiusPx": 12,
+        "buttonRadiusPx": 28,
+        "fieldRadiusPx": 16,
+        "iconRadiusPx": 999,
+        "navHeightPx": 60,
+        "navButtonDiameterPx": 52,
+        "navActiveWidthPx": 116,
+        "navOutlinePx": 4,
+        "navBridgePx": 12,
+        "navGapPx": 0,
+        "contentInsetPx": 16,
+        "sectionGapPx": 16,
+        "rowGapPx": 8
+      },
+      "navStyle": "connected",
+      "cardShape": "rounded",
+      "thumbShape": "rounded",
+      "motionDurationMs": 220
+    }
+  }
+}

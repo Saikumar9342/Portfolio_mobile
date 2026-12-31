@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-import '../studio_ui/studio_ui_host.dart';
-import '../studio_ui/studio_ui_theme.dart';
+import 'atom_surface.dart';
 
 /// Native, reusable visual modules; never invent account metrics or portfolio imagery.
 class SignalPortfolioPanel extends StatelessWidget {
@@ -9,34 +8,23 @@ class SignalPortfolioPanel extends StatelessWidget {
  final VoidCallback? onOpen;
  const SignalPortfolioPanel({super.key,required this.name,required this.url,this.onOpen});
  @override Widget build(BuildContext context){
-  final p=AppTheme.of(context),ui=StudioUiHost.of(context),gap=ui.spacing(p.space),radius=ui.radius(p.radius);
-  return Material(color:p.surfaceColor,borderRadius:BorderRadius.circular(radius),
-    child:InkWell(onTap:onOpen,borderRadius:BorderRadius.circular(radius),child:Container(
-      padding:EdgeInsets.all(gap),decoration:studioUiCard(context:context,radius:radius,
-        original:BoxDecoration(color:p.surfaceColor,borderRadius:BorderRadius.circular(radius),border:Border.all(color:p.borderColor))),
-      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Row(children:[Icon(Icons.language_rounded,color:p.primaryColor,size:19),SizedBox(width:gap*.5),
-          Expanded(child:Text(url.isEmpty?'Portfolio website':url,maxLines:1,overflow:TextOverflow.ellipsis,style:AppTheme.body(context,fontWeight:FontWeight.w600))),
-          Icon(Icons.north_east_rounded,color:p.primaryColor,size:20)]),
-        SizedBox(height:gap),
-        ClipRRect(borderRadius:BorderRadius.circular(radius*.75),child:Stack(children:[
-          Container(height:144,width:double.infinity,decoration:BoxDecoration(color:p.accentColor)),
-          Positioned(right:-20,top:-46,child:Transform.rotate(angle:.35,child:Container(width:145,height:220,
-            decoration:BoxDecoration(borderRadius:BorderRadius.circular(radius*2),gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[p.primaryColor,p.accentColor]))))),
-          Positioned(right:48,bottom:-70,child:Transform.rotate(angle:-.43,child:Container(width:100,height:160,
-            decoration:BoxDecoration(borderRadius:BorderRadius.circular(radius),border:Border.all(color:p.surfaceColor.withValues(alpha:.55),width:2))))),
-          Positioned.fill(child:Padding(padding:EdgeInsets.all(gap),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.end,children:[
-            Text('PORTFOLIO / WEB',style:AppTheme.body(context,fontSize:10,fontWeight:FontWeight.w700,letterSpacing:1.2,color:p.accentForeground)),
-            const SizedBox(height:6),
-            ConstrainedBox(constraints:const BoxConstraints(maxWidth:210),child:Text(name,maxLines:2,overflow:TextOverflow.ellipsis,
-              style:AppTheme.display(context,fontSize:27,fontWeight:FontWeight.w900,letterSpacing:-.8,color:p.accentForeground))),
-            const SizedBox(height:4),
-            Text('Open website',style:AppTheme.body(context,fontSize:12,color:p.accentForeground)),
-          ]))),
-        ])),
-      ]),
-    )));
+  final p=AppTheme.of(context);
+  return AtomSurface(padding:EdgeInsets.all(p.inset),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    Row(children:[
+      Container(padding:EdgeInsets.all(p.rowGap),decoration:BoxDecoration(color:p.accentColor,borderRadius:BorderRadius.circular(p.iconRadius)),
+        child:Icon(Icons.language,color:p.accentForeground,size:22)),
+      SizedBox(width:p.rowGap),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(name,overflow:TextOverflow.ellipsis,maxLines:2,style:AppTheme.display(context,fontSize:20,fontWeight:FontWeight.w700)),
+        Text(url.isEmpty?'Portfolio website':url,maxLines:1,overflow:TextOverflow.ellipsis,
+          style:AppTheme.body(context,fontSize:13,color:p.textSecondary)),
+      ])),
+    ]),
+    SizedBox(height:p.space),
+    SizedBox(width:double.infinity,child:ElevatedButton.icon(onPressed:onOpen,icon:const Icon(Icons.north_east_rounded,size:18),
+      label:const Text('View portfolio'))),
+  ]));
  }
+
 }
 class SignalMetric extends StatelessWidget {
  final String label;
@@ -60,13 +48,15 @@ class SignalActionTile extends StatelessWidget {
  final VoidCallback onTap;
  const SignalActionTile({super.key,required this.title,required this.subtitle,required this.icon,required this.onTap});
  @override Widget build(BuildContext context){
-  final p=AppTheme.of(context),ui=StudioUiHost.of(context),radius=ui.radius(p.radius),gap=ui.spacing(p.space);
-  return Semantics(button:true,label:'$title, $subtitle',child:Material(color:p.surfaceColor,borderRadius:BorderRadius.circular(radius),
-    child:InkWell(borderRadius:BorderRadius.circular(radius),onTap:onTap,
-      child:Container(constraints:const BoxConstraints(minHeight:84),padding:EdgeInsets.all(gap*.7),
-        decoration:studioUiCard(context:context,radius:radius,original:BoxDecoration(color:p.surfaceColor,borderRadius:BorderRadius.circular(radius),border:Border.all(color:p.borderColor))),
-        child:Row(children:[Icon(icon,color:p.primaryColor,size:25),SizedBox(width:gap*.6),
-          Expanded(child:Text(title,maxLines:2,overflow:TextOverflow.ellipsis,style:AppTheme.body(context,fontSize:14,fontWeight:FontWeight.w800))),
-          Icon(Icons.chevron_right_rounded,color:p.textSecondary,size:18)])))));
+  final p=AppTheme.of(context);
+  return Semantics(button:true,label:'$title, $subtitle',child:AtomSurface(onTap:onTap,
+    padding:EdgeInsets.all(p.rowGap),child:Row(children:[
+      Container(padding:EdgeInsets.all(p.rowGap*.6),
+        decoration:BoxDecoration(color:p.accentColor,borderRadius:BorderRadius.circular(p.iconRadius)),
+        child:Icon(icon,color:p.accentForeground,size:22)),SizedBox(width:p.rowGap),
+      Expanded(child:Text(title,maxLines:2,overflow:TextOverflow.ellipsis,
+        style:AppTheme.body(context,fontSize:14,fontWeight:FontWeight.w700))),
+      Icon(Icons.chevron_right_rounded,color:p.textSecondary,size:18),
+    ])));
  }
 }

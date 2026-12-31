@@ -4,11 +4,11 @@ import 'dart:math' as math;
 const studioDesignMaxLength = 65536;
 const studioDesignColorKeys = {'background','foreground','surface','surfaceForeground',
   'primary','primaryForeground','accent','accentForeground','border','muted','mutedForeground'};
-const signalDesignTokens = <String, Object>{
-  'background':'#F1F0FF','foreground':'#11142F','surface':'#FFFFFF','surfaceForeground':'#11142F',
-  'primary':'#3025E7','primaryForeground':'#FFFFFF','accent':'#DEDEFF','accentForeground':'#21188F',
-  'border':'#C8CAE4','muted':'#E9E8FA','mutedForeground':'#4B4D69',
-  'radiusPx':18,'spacePx':16,'fontFamily':'system','motion':'standard',
+const studioDesignFallbackTokens = <String, Object>{
+  'background':'#F0F0F0','foreground':'#141718','surface':'#FFFFFF','surfaceForeground':'#141718',
+  'primary':'#3448C5','primaryForeground':'#FFFFFF','accent':'#E7EBFF','accentForeground':'#283BA7',
+  'border':'#DADCE5','muted':'#E9EAF0','mutedForeground':'#526071',
+  'radiusPx':24,'spacePx':16,'fontFamily':'system','motion':'standard',
 };
 
 double _luminance(String value) {
@@ -24,7 +24,7 @@ class StudioDesignSettings {
   final int revision;
   final String preset;
   final Map<String,Object> tokens;
-  const StudioDesignSettings.defaults():revision=0,preset='native',tokens=signalDesignTokens;
+  const StudioDesignSettings.defaults():revision=0,preset='native',tokens=studioDesignFallbackTokens;
   StudioDesignSettings._(this.revision,this.preset,Map<String,Object> tokens):tokens=Map.unmodifiable(tokens);
   String color(String key)=>tokens[key] as String;
   double get radius=>(tokens['radiusPx'] as int).toDouble();
