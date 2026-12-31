@@ -23,6 +23,7 @@ else
 fi
 curl --fail --show-error --silent --max-time 10 http://127.0.0.1:18781/api/design/native/v1 |
   python3 -c 'import json,sys; v=json.load(sys.stdin); assert v["revision"]==1 and v["products"]["atom"]["navStyle"]=="connected",v'
+if [[ "${ATOM_QA_BUILD_ONLY:-}" != true ]]; then
 # Check actual hardware virtualization early; do not attempt paid runners.
 if [ ! -c /dev/kvm ]; then echo 'KVM device unavailable on this hosted runner'; exit 3; fi
 if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then sudo chown "$(id -un)" /dev/kvm; fi
@@ -31,6 +32,8 @@ test -r /dev/kvm && test -w /dev/kvm
 if [ ! -x "$emu" ]; then "$manager" --install emulator; fi
 test -x "$emu"
 "$emu" -accel-check
+
+fi
 
 flutter create --template app --platforms android --no-pub --project-name atom_studio_link_qa "$qa"
 # The device harness imports only exact copied renderer/transport source,
@@ -95,10 +98,29 @@ test ! -e "$qa/android/app/google-services.json"
    echo 'Unexpected unrelated app dependency in isolated harness'; exit 1
  fi
  grep -A7 '^  shared_preferences_android:' pubspec.lock
- flutter build apk --debug --target-platform=android-x64 --no-pub \
+ flutter build apk --debug --target-platform="${ATOM_QA_TARGET_PLATFORMS:-android-x64}" --no-pub \
   --dart-define=ANITHIX_NATIVE_UI_ENABLED=true --dart-define=ANITHIX_NATIVE_QA_LOOPBACK=true
 )
 test -s "$qa/build/app/outputs/flutter-apk/app-debug.apk"
+if [[ "${ATOM_QA_BUILD_ONLY:-}" == true ]]; then
+  apk="$out/atom-studio-link-qa-debug.apk"
+  cp "$qa/build/app/outputs/flutter-apk/app-debug.apk" "$apk"
+  aapt="$(find "$sdk/build-tools" -name aapt -type f | sort -V | tail -1)"
+  apksigner="$(find "$sdk/build-tools" -name apksigner -type f | sort -V | tail -1)"
+  test -x "$aapt"; test -x "$apksigner"
+  "$aapt" dump badging "$apk" > "$out/apk-badging.txt"
+  "$aapt" dump xmltree "$apk" AndroidManifest.xml > "$out/apk-manifest.txt"
+  "$apksigner" verify --verbose --print-certs "$apk" > "$out/apk-signature.txt"
+  grep -F "package: name='com.example.atom_studio_link_qa'" "$out/apk-badging.txt"
+  grep -F "native-code:" "$out/apk-badging.txt"
+  grep -F "'arm64-v8a'" "$out/apk-badging.txt"
+  grep -F "android.permission.INTERNET" "$out/apk-manifest.txt"
+  grep -F "networkSecurityConfig" "$out/apk-manifest.txt"
+  if grep -Ei 'firebase|google_sign_in|razorpay|flutter_app_badger' "$out/apk-manifest.txt"; then exit 1; fi
+  (cd "$out"; sha256sum atom-studio-link-qa-debug.apk > apk-sha256.txt)
+  git -C "$root" rev-parse HEAD > "$out/source-commit.txt"
+  exit 0
+fi
 # AOSP system image, no Play account / user device.
 available="$("$manager" --list)"
 image=''

@@ -1,0 +1,88 @@
+name: Atom isolated physical phone QA APK build
+on:
+  push:
+    branches: [review/atom-native-phone-qa-1231]
+permissions:
+  contents: read
+concurrency:
+  group: atom-native-phone-qa-1231
+  cancel-in-progress: true
+jobs:
+  build-only:
+    if: github.repository == 'Saikumar9342/Portfolio_mobile' && github.ref == 'refs/heads/review/atom-native-phone-qa-1231' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+      PUB_CACHE: '/tmp/studio-native-live-pub-cache'
+      FLUTTER_VERSION: '3.35.7'
+      FLUTTER_ARCHIVE_SHA256: '146df531f9ac6a11a918013c1a70faafc053d4811c8cb69a413fd70748d51c3d'
+    steps:
+      - name: Checkout reviewed public candidate only
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 20
+      - name: Confirm exact reviewed source and isolated fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '28455e7c1065b4bd57d8bf2bdfd1531dede94b82'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor b62ebb6ae371060013bf71979220a9213c87d12d HEAD
+          test ! -e .env
+          test ! -e android/key.properties
+          test ! -e android/app/key.properties
+          test -f qa/android/verified_studio_get_snapshots.json
+          test -f qa/android/run_native_link_review.sh
+      - name: Fetch and verify exact official Flutter SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          curl --fail --show-error --silent --location --retry 2 --max-time 600 -o "$archive" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          printf '%s  %s\n' "$FLUTTER_ARCHIVE_SHA256" "$archive" | sha256sum --check -
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          rm "$archive"
+          git config --global --add safe.directory "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "FLUTTER_ROOT=$RUNNER_TEMP/flutter" >> "$GITHUB_ENV"
+          export PATH="$RUNNER_TEMP/flutter/bin:$PATH"
+          flutter --version --machine > "$RUNNER_TEMP/flutter-version.json"
+          python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert v["frameworkVersion"]=="3.35.7" and v["dartSdkVersion"]=="3.9.2" and v["frameworkRevision"]=="adc901062556672b4138e18a4dc62a4be8f4b3c2",v' "$RUNNER_TEMP/flutter-version.json"
+          flutter config --no-analytics
+          flutter precache --android
+      - name: Compile isolated synthetic QA app only (no emulator or account)
+        shell: bash
+        env:
+          ATOM_QA_BUILD_ONLY: 'true'
+          ATOM_QA_TARGET_PLATFORMS: 'android-arm,android-arm64,android-x64'
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          test -n "$ANDROID_HOME"
+          python3 -u qa/android/replay_server.py > "$RUNNER_TEMP/atom-snapshot-replay.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 2 http://127.0.0.1:18781/api/design/native/v1 >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          bash qa/android/run_native_link_review.sh
+          git diff --exit-code -- lib test android/app android/settings.gradle.kts android/build.gradle.kts
+      - name: Upload verified isolated QA APK and checksums
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atom-native-phone-qa-apk
+          path: |
+            build/native-android-live-review/atom-studio-link-qa-debug.apk
+            build/native-android-live-review/apk-sha256.txt
+            build/native-android-live-review/apk-badging.txt
+            build/native-android-live-review/apk-manifest.txt
+            build/native-android-live-review/apk-signature.txt
+            build/native-android-live-review/copied-source-sha256.txt
+            build/native-android-live-review/source-commit.txt
+          if-no-files-found: error
+          retention-days: 3
