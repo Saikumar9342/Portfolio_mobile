@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 'c24024961ed6f213099fcb2b7a7502ab4e27bdc5'
+          test "$(git rev-parse HEAD^)" = '1fda64bcd2893b629db0dcca2747d708e3a87ae6'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/atom-native-link-android-review.yml'
           git merge-base --is-ancestor b62ebb6ae371060013bf71979220a9213c87d12d HEAD
