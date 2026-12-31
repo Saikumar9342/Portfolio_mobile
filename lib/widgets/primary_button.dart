@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../theme/app_theme.dart';
+import '../studio_ui/studio_brand_theme.dart';
 import '../studio_ui/studio_ui_host.dart';
 import '../studio_ui/studio_ui_theme.dart';
 
@@ -23,35 +23,38 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final config = StudioUiHost.of(context);
+    final primary = Theme.of(context).primaryColor;
+    final foreground = accessibleForeground(backgroundColor ?? primary);
     final outlined = config['buttonStyle'] == 'outline' && backgroundColor == null && !isLoading;
     return SizedBox(
       width: double.infinity,
       height: 56, // Accessible height
       child: ElevatedButton(
         style: studioUiPrimaryStyle(context,
-          primary: AppTheme.primaryColor, onPrimary: Colors.black,
+          primary: primary, onPrimary: foreground,
           semantic: backgroundColor != null, enabled: !isLoading,
           original: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor ?? AppTheme.primaryColor,
+          backgroundColor: backgroundColor ?? primary,
+          foregroundColor: foreground,
           elevation: 2,
           shadowColor:
-              (backgroundColor ?? AppTheme.primaryColor).withValues(alpha: 0.3),
+              (backgroundColor ?? primary).withValues(alpha: 0.3),
         )),
         onPressed: isLoading ? null : onPressed,
         child: isLoading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                  valueColor: AlwaysStoppedAnimation<Color>(foreground),
                 ),
               )
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, color: outlined ? AppTheme.primaryColor : Colors.black, size: 20),
+                    Icon(icon, color: outlined ? primary : foreground, size: 20),
                     const SizedBox(width: 8),
                   ],
                   Text(

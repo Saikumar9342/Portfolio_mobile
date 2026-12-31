@@ -7,6 +7,7 @@ import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
 import 'studio_ui/studio_ui_host.dart';
 import 'studio_ui/studio_ui_theme.dart';
+import 'studio_ui/studio_brand_theme.dart';
 import 'widgets/brand_logo.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'services/notification_service.dart';
@@ -64,16 +65,20 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return StudioUiHost(
       product: 'atom',
-      builder: (_, ui) => MaterialApp(
-      title: 'Atom Portfolio',
+      builder: (context, ui) {
+      final brand = StudioUiHost.brandOf(context);
+      return MaterialApp(
+      title: brand.displayName ?? 'Atom Portfolio',
       debugShowCheckedModeBanner: false,
-      theme: applyStudioUiTheme(AppTheme.darkTheme, ui),
+      theme: applyStudioUiTheme(applyStudioBrandTheme(AppTheme.darkTheme, brand), ui),
+      themeAnimationDuration: brand.motion == 'reduced' ? Duration.zero : const Duration(milliseconds: 200),
       home: const _AuthWrapper(),
       routes: {
         '/home': (context) => const HomeScreen(),
         '/login': (context) => const LoginScreen(),
       },
-      ),
+      );
+      },
     );
   }
 }

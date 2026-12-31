@@ -71,7 +71,7 @@ class CustomTextField extends StatelessWidget {
             suffixIcon: suffixIcon != null
                 ? IconButton(
                     icon: Icon(suffixIcon,
-                        color: AppTheme.primaryColor, size: 20),
+                        color: Theme.of(context).primaryColor, size: 20),
                     onPressed: onSuffixTap,
                   )
                 : null,

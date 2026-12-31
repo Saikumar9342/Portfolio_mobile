@@ -3,6 +3,7 @@ import '../studio_ui/studio_ui_theme.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../theme/app_theme.dart';
+import '../studio_ui/studio_ui_host.dart';
 import 'projects_screen.dart';
 import 'resume_upload_screen.dart';
 import 'design_engine_screen.dart';
@@ -159,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const BrandLogo(size: 28),
                     const SizedBox(width: 10),
                     Text(
-                      "Atom",
+                      StudioUiHost.brandOf(context).displayName ?? "Atom",
                       style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
@@ -203,7 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: GoogleFonts.inter(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.textSecondary.withValues(alpha: 0.4),
+                          color: AppTheme.textSecondary,
                           letterSpacing: 1.5,
                         ),
                       ),
@@ -289,7 +290,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.textSecondary.withValues(alpha: 0.35),
+                          color: AppTheme.textSecondary,
                           letterSpacing: 1.5,
                         ),
                       ),
@@ -301,7 +302,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               label: "Projects",
                               stream: _service.streamTotalProjectsCount(),
                               icon: Icons.rocket_launch_rounded,
-                              color: AppTheme.primaryColor,
+                              color: Theme.of(context).primaryColor,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -342,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.textSecondary.withValues(alpha: 0.35),
+                          color: AppTheme.textSecondary,
                           letterSpacing: 1.5,
                         ),
                       ),
@@ -352,7 +353,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: "Projects Hub",
                         subtitle: "Manage your works portfolio",
                         icon: Icons.grid_view_rounded,
-                        color: AppTheme.primaryColor,
+                        color: Theme.of(context).primaryColor,
                         onTap: () {
                           if (_showTutorial) {
                             _tutorialKey.currentState?.completeStep('projects');
@@ -421,7 +422,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: "Portfolio appearance",
                         subtitle: "Fine-tune your portfolio visual identity",
                         icon: Icons.auto_awesome_rounded,
-                        color: AppTheme.primaryColor,
+                        color: Theme.of(context).primaryColor,
                         onTap: () {
                           if (_showTutorial) {
                             _tutorialKey.currentState?.completeStep('design');
