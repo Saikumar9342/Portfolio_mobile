@@ -1,0 +1,116 @@
+name: Atom isolated native Android snapshot replay
+on:
+  push:
+    branches: [review/atom-studio-live-1231]
+permissions:
+  contents: read
+concurrency:
+  group: atom-studio-live-android-review
+  cancel-in-progress: true
+jobs:
+  native-device:
+    if: github.repository == 'Saikumar9342/Portfolio_mobile' && github.ref == 'refs/heads/review/atom-studio-live-1231' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+      PUB_CACHE: '/tmp/studio-native-live-pub-cache'
+      FLUTTER_VERSION: '3.35.7'
+      FLUTTER_ARCHIVE_SHA256: '146df531f9ac6a11a918013c1a70faafc053d4811c8cb69a413fd70748d51c3d'
+    steps:
+      - name: Checkout reviewed public candidate only
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 20
+      - name: Confirm exact reviewed source and isolated fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '67a989b0c1aafece26db5e84461c7172c9087ddc'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/atom-native-link-android-review.yml'
+          git merge-base --is-ancestor b62ebb6ae371060013bf71979220a9213c87d12d HEAD
+          test ! -e .env
+          test ! -e android/key.properties
+          test ! -e android/app/key.properties
+          test -f qa/android/verified_studio_get_snapshots.json
+          test -f qa/android/run_native_link_review.sh
+      - name: Fetch and verify exact official Flutter SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          curl --fail --show-error --silent --location --retry 2 --max-time 600 -o "$archive" "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          printf '%s  %s\n' "$FLUTTER_ARCHIVE_SHA256" "$archive" | sha256sum --check -
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          rm "$archive"
+          git config --global --add safe.directory "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "FLUTTER_ROOT=$RUNNER_TEMP/flutter" >> "$GITHUB_ENV"
+          export PATH="$RUNNER_TEMP/flutter/bin:$PATH"
+          flutter --version --machine > "$RUNNER_TEMP/flutter-version.json"
+          python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert v["frameworkVersion"]=="3.35.7" and v["dartSdkVersion"]=="3.9.2" and v["frameworkRevision"]=="adc901062556672b4138e18a4dc62a4be8f4b3c2",v' "$RUNNER_TEMP/flutter-version.json"
+          flutter config --no-analytics
+          flutter precache --android
+      - name: Use pinned SDK Android toolchain and inert asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_HOME"
+          test -n "$JAVA_HOME_17_X64"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+          "$JAVA_HOME_17_X64/bin/java" -version
+          printf '# Synthetic review only, no account or environment credentials.\n' > .env
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings --no-pub
+      - name: Actual native engine replay smoke and Android emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          start_server(){
+            python3 -u qa/android/replay_server.py > "$RUNNER_TEMP/atom-snapshot-replay.log" 2>&1 &
+            server_pid=$!
+            for i in $(seq 1 30); do
+              if curl -fsS --max-time 2 http://127.0.0.1:18781/api/design/native/v1 >/dev/null 2>&1; then return 0; fi
+              sleep 1
+            done
+            cat "$RUNNER_TEMP/atom-snapshot-replay.log"
+            return 1
+          }
+          stop_server(){ if [ -n "${server_pid:-}" ]; then kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; unset server_pid; fi; }
+          trap stop_server EXIT
+          start_server
+          # Real engine/widget renderer HTTP against exact replay. The private
+          # Studio CI separately proves actual same-service publish/rollback.
+          flutter test --no-pub test/native_studio_live_link_test.dart \
+            --dart-define=ANITHIX_NATIVE_UI_ENABLED=true --dart-define=ANITHIX_NATIVE_QA_LOOPBACK=true \
+            --dart-define=ANITHIX_NATIVE_QA_REPLAY_CONTROL=true
+          mkdir -p build/native-live-review
+          cp "$RUNNER_TEMP/atom-snapshot-replay.log" build/native-live-review/replay-engine-http-log.txt
+          stop_server
+          start_server
+          bash qa/android/run_native_link_review.sh
+          cp "$RUNNER_TEMP/atom-snapshot-replay.log" build/native-android-live-review/replay-android-http-log.txt
+          stop_server
+      - name: Upload synthetic review screenshots and host/device proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atom-native-live-replay-review
+          path: |
+            build/native-live-review/*.png
+            build/native-live-review/replay-engine-http-log.txt
+            build/native-android-live-review/*.png
+            build/native-android-live-review/verified-synthetic-state.txt
+            build/native-android-live-review/replay-android-http-log.txt
+          if-no-files-found: warn
+          retention-days: 3
+      - name: Confirm tracked production app and manifests were not modified
+        if: always()
+        shell: bash
+        run: |
+          git diff --exit-code -- lib test qa android/app android/settings.gradle.kts android/build.gradle.kts
+          echo 'No private Studio source, production credentials, signed-in account, real device, APK upload, release or deployment.'
