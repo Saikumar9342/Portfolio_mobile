@@ -58,7 +58,7 @@ Future<void> settleIO(WidgetTester tester) async{
 Future<void> advance(WidgetTester tester,String phase) async{
   await tester.runAsync(()=>stage(phase));
   // Same public app lifecycle entry point used on device returning foreground.
-  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+  tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
   await tester.pump();
   tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   await tester.pump();
