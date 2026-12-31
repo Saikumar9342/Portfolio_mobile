@@ -1,3 +1,4 @@
+import '../preview/preview_backend.dart';
 import 'package:cloudinary_public/cloudinary_public.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,6 +14,7 @@ class CloudinaryService {
   final ImagePicker _picker = ImagePicker();
 
   Future<String?> pickAndUploadImage() async {
+    if(PreviewBackend.enabled)return null;
     try {
       final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
       if (image == null) return null;
@@ -39,6 +41,7 @@ class CloudinaryService {
   }
 
   Future<String?> uploadPdf(String path) async {
+    if(PreviewBackend.enabled)return null;
     try {
       CloudinaryResponse response = await resumeCloudinary.uploadFile(
         CloudinaryFile.fromFile(

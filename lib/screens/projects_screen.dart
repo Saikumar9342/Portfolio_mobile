@@ -1,3 +1,4 @@
+import '../preview/preview_backend.dart';
 import 'package:flutter/material.dart';
 import '../widgets/studio_route.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -142,7 +143,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   Widget _buildScaffold(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     final isAdmin = _service.isCurrentUserAdmin;
 
     return Scaffold(
@@ -162,7 +163,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               _isSelectionMode
                   ? '${_selectedProjectIds.length} Selected'
                   : 'Projects',
-              style: AppTheme.display(context, fontWeight: FontWeight.bold),
+              style: AppTheme.display(context, fontSize:28, fontWeight: FontWeight.w700),
             ),
             backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
             surfaceTintColor: Colors.transparent,
@@ -366,6 +367,7 @@ class _ProjectCard extends StatelessWidget {
      ]));
  }
  void _launchURL(String url) async {
+   if(PreviewBackend.enabled)return;
    final uri=Uri.tryParse(url);
    if(uri==null||!(uri.scheme=='https'||uri.scheme=='http'))return;
    try {if(await canLaunchUrl(uri))await launchUrl(uri,mode:LaunchMode.externalApplication);}catch(e){debugPrint('Could not launch project link: $e');}
@@ -538,6 +540,7 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
   }
 
   Future<void> _pickImage() async {
+    if(PreviewBackend.enabled){PreviewBackend.unavailable(context);return;}
     setState(() => _isUploadingImage = true);
     try {
       final url = await _cloudinaryService.pickAndUploadImage();
@@ -647,7 +650,7 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
                           image: !_isUploadingImage &&
                                   _imageUrlController.text.isNotEmpty
                               ? DecorationImage(
-                                  image: NetworkImage(_imageUrlController.text),
+                                  image: PreviewBackend.enabled&&_imageUrlController.text.startsWith("assets/preview/")?AssetImage(_imageUrlController.text):NetworkImage(_imageUrlController.text),
                                   fit: BoxFit.cover)
                               : null),
                       child: _isUploadingImage

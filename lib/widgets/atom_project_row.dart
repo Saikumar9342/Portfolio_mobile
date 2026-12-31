@@ -21,7 +21,7 @@ class AtomProjectRow extends StatelessWidget {
      child:AtomSurface(nested:true,selected:selected,onTap:onTap,onLongPress:onLongPress,
        child:Row(children:[
          ClipRRect(key:const ValueKey('atom-project-thumb'),borderRadius:p.thumbnailRadius(side),
-           child:SizedBox.square(dimension:side,child:image?Image.network(imageUrl,
+           child:SizedBox.square(dimension:side,child:const bool.fromEnvironment('ATOM_FULL_PREVIEW')&&imageUrl.startsWith('assets/preview/')?Image.asset(imageUrl,fit:BoxFit.cover,errorBuilder:(_,__,___)=>placeholder):image?Image.network(imageUrl,
              cacheWidth:(side*MediaQuery.devicePixelRatioOf(context)).round().clamp(96,300).toInt(),
              fit:BoxFit.cover,frameBuilder:(context,child,frame,sync)=>sync||frame!=null?child:placeholder,
              errorBuilder:(_,__,___)=>placeholder):placeholder)),

@@ -1,3 +1,4 @@
+import '../preview/preview_backend.dart';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -20,7 +21,7 @@ class BillingVerificationService {
     required String paymentId,
     required String planType,
   }) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) {
       return const BillingVerificationResult(
         success: false,

@@ -33,7 +33,7 @@ class ContentManagementScreen extends StatelessWidget {
                 ),
                 title: Text(
                   "Content",
-                  style: AppTheme.display(context, fontWeight: FontWeight.bold,
+                  style: AppTheme.display(context, fontSize:28,fontWeight: FontWeight.w700,
                     color: AppTheme.of(context).textPrimary,
                   ),
                 ),

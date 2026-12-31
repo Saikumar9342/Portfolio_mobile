@@ -1,3 +1,4 @@
+import '../preview/preview_backend.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../services/cloudinary_service.dart';
@@ -432,6 +433,7 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
   }
 
   Future<void> _pickImage(FieldData field) async {
+    if(PreviewBackend.enabled){PreviewBackend.unavailable(context);return;}
     setState(() => _isUploadingImage = true);
     try {
       final url = await _cloudinaryService.pickAndUploadImage();

@@ -1,9 +1,10 @@
+import '../preview/preview_backend.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import '../services/language_search_service.dart';
 
 class DataSeeder {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db = PreviewBackend.db;
 
   Future<void> seedAllData() async {
     try {

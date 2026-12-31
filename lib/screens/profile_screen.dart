@@ -1,3 +1,4 @@
+import '../preview/preview_backend.dart';
 import 'package:flutter/material.dart';
 import '../widgets/studio_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -39,7 +40,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _loadUserData() {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user != null) {
       _nameController.text =
           (user.displayName != null && user.displayName!.isNotEmpty)
@@ -52,7 +53,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _updateProfile() async {
     setState(() => _isLoading = true);
     try {
-      final user = FirebaseAuth.instance.currentUser;
+      final user = PreviewBackend.auth.currentUser;
       if (user != null) {
         await user.updateDisplayName(_nameController.text);
 
@@ -78,6 +79,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _handleLogout() async {
+    if(PreviewBackend.enabled){PreviewBackend.unavailable(context);return;}
     final confirm = await ActionDialog.show(
       context,
       title: "Sign Out",
@@ -90,14 +92,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (confirm == true) {
       try {
         await GoogleSignIn().signOut();
-        await FirebaseAuth.instance.signOut();
+        await PreviewBackend.auth.signOut();
 
         final prefs = await SharedPreferences.getInstance();
         await prefs.remove('onboarding_complete');
         await prefs.remove('tutorial_complete');
       } catch (e) {
         debugPrint("Error during sign out: $e");
-        await FirebaseAuth.instance.signOut();
+        await PreviewBackend.auth.signOut();
       }
       if (mounted) {
         Navigator.pop(context);
@@ -148,6 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _launchUrl(String urlString) async {
+    if(PreviewBackend.enabled){PreviewBackend.unavailable(context);return;}
     final Uri url = Uri.parse(urlString);
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
       if (mounted) {
@@ -160,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
 
     return Scaffold(
       bottomNavigationBar:widget.showTabBar?const AtomSectionNavigation(selectedIndex:3):null,
@@ -177,7 +180,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: AppTheme.of(context).textPrimary),
               onPressed: () => Navigator.pop(context),
             ),
-            title: const Text('Profile'),
+            title: Text('Profile',style:AppTheme.display(context,fontSize:28,fontWeight:FontWeight.w700)),
             centerTitle: false,
           ),
           SliverPadding(
@@ -217,7 +220,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 40),
+                if(PreviewBackend.enabled) Text("Local preview · edits reset on restart",style:AppTheme.body(context,fontSize:12,color:AppTheme.of(context).textSecondary)),
+                SizedBox(height:AppTheme.of(context).space),
                 _buildSectionHeader("PERSONAL INFO"),
                 const SizedBox(height: 16),
                 _buildTextField(
@@ -228,7 +232,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onEditPressed: () {
                     setState(() {
                       if (_isNameEditing) {
-                        final user = FirebaseAuth.instance.currentUser;
+                        final user = PreviewBackend.auth.currentUser;
                         _nameController.text = (user?.displayName != null &&
                                 user!.displayName!.isNotEmpty)
                             ? user.displayName!
@@ -298,7 +302,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   subtitle: "Unlock AI tools, custom domain and translations",
                   icon: Icons.workspace_premium_rounded,
                   color: AppTheme.of(context).primaryColor,
-                  onTap: () => Navigator.push(
+                  onTap: () => PreviewBackend.enabled ? PreviewBackend.unavailable(context) : Navigator.push(
                     context,
                     studioRoute(context,
                       builder: (_) => const PaymentScreen(

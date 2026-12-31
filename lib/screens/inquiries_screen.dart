@@ -1,3 +1,4 @@
+import '../preview/preview_backend.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -198,7 +199,7 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
 
     try {
       if (await canLaunchUrl(emailLaunchUri)) {
-        await launchUrl(emailLaunchUri);
+        if(!PreviewBackend.enabled) await launchUrl(emailLaunchUri);
       }
     } catch (e) {
       debugPrint("Could not launch email: $e");

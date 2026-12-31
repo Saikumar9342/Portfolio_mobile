@@ -1,3 +1,4 @@
+import '../preview/preview_backend.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +21,7 @@ class EntitlementState {
 }
 
 class EntitlementService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db = PreviewBackend.db;
   final FirestoreService _firestoreService = FirestoreService();
 
   static const Set<String> _activePremiumStatuses = {
@@ -41,7 +42,7 @@ class EntitlementService {
   }
 
   Future<EntitlementState> getCurrentEntitlement() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) {
       return const EntitlementState(
         isAdmin: false,
@@ -97,6 +98,7 @@ class EntitlementService {
     BuildContext context, {
     required String featureName,
   }) async {
+    if(PreviewBackend.enabled){PreviewBackend.unavailable(context);return false;}
     final entitlement = await getCurrentEntitlement();
     if (entitlement.isPremium || entitlement.isAdmin) {
       return true;

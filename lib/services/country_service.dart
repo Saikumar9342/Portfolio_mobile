@@ -1,8 +1,9 @@
+import '../preview/preview_backend.dart';
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class LanguageSearchService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db = PreviewBackend.db;
 
   /// Fetches a language's details (code and flag) by its name from Firestore.
   /// It performs a case-insensitive search.

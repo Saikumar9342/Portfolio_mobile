@@ -1,3 +1,4 @@
+import '../preview/preview_backend.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
@@ -158,7 +159,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       _isProcessing = true;
     });
 
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     final email = user?.email ?? 'test@example.com';
     final name = user?.displayName ?? 'User';
 

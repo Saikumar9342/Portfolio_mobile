@@ -1,3 +1,4 @@
+import '../preview/preview_backend.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -5,12 +6,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config/app_config.dart';
 
 class FirestoreService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseFirestore _db = PreviewBackend.db;
   static String get _adminEmail => AppConfig.adminEmail;
   static const String _defaultPublicBaseUrl = "https://atom.anithix.com";
 
   bool get isCurrentUserAdmin {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     return user != null && user.email == _adminEmail;
   }
 
@@ -18,7 +19,7 @@ class FirestoreService {
 
   // Helper to determine Languages collection location
   CollectionReference<Map<String, dynamic>> _getLanguagesCollection() {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user != null && user.email == _adminEmail) {
       return _db.collection('languages');
     }
@@ -49,7 +50,7 @@ class FirestoreService {
   // Modified Helper for Localized Content
   DocumentReference<Map<String, dynamic>> _getContentDoc(String docId,
       {String? languageCode}) {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     // Default language (or no language specified) uses the standard path
     if (languageCode == null || languageCode == 'en') {
       // Assuming 'en' is default for simplicity or check isDefault logic
@@ -115,7 +116,7 @@ class FirestoreService {
   // Modified Helper for Project Collection (Localized)
   CollectionReference<Map<String, dynamic>> _getProjectsCollection(
       {String? languageCode}) {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
 
     if (languageCode == null || languageCode == 'en') {
       // Admin uses global root collection
@@ -172,7 +173,7 @@ class FirestoreService {
     // Add createdAt server timestamp
     final d = Map<String, dynamic>.from(data);
     d['createdAt'] = FieldValue.serverTimestamp();
-    d['userId'] = FirebaseAuth.instance.currentUser?.uid;
+    d['userId'] = PreviewBackend.auth.currentUser?.uid;
     return _getProjectsCollection(languageCode: languageCode).add(d);
   }
 
@@ -196,7 +197,7 @@ class FirestoreService {
 
   // --- Public URL & Domain Settings ---
 
-  String? get _currentUid => FirebaseAuth.instance.currentUser?.uid;
+  String? get _currentUid => PreviewBackend.auth.currentUser?.uid;
 
   DocumentReference<Map<String, dynamic>> get _currentUserDoc {
     final uid = _currentUid;
@@ -240,14 +241,14 @@ class FirestoreService {
   }
 
   Future<void> ensureUserProfile({String? baseUrl}) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) return;
 
     await _currentUserDoc.set({
       'uid': user.uid,
       'email': user.email,
       'displayName': user.displayName ?? '',
-      'publicBaseUrl': (baseUrl ?? _defaultPublicBaseUrl).trim(),
+      'publicBaseUrl': (baseUrl ?? (PreviewBackend.enabled?'https://portfolio.example.invalid':_defaultPublicBaseUrl)).trim(),
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
@@ -267,7 +268,7 @@ class FirestoreService {
   // --- Design Settings ---
 
   Stream<DocumentSnapshot<Map<String, dynamic>>> streamDesignSettings() {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) throw Exception("User not authenticated");
 
     final isGlobalAdmin = user.email == _adminEmail;
@@ -283,7 +284,7 @@ class FirestoreService {
   }
 
   Future<void> saveDesignSettings(Map<String, dynamic> data) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) throw Exception("User not authenticated");
 
     final isGlobalAdmin = user.email == _adminEmail;
@@ -466,7 +467,7 @@ class FirestoreService {
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> streamMessages() {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) return const Stream.empty();
 
     // ADMIN LOGIC: Listen to all global 'messages'
@@ -487,7 +488,7 @@ class FirestoreService {
   }
 
   Stream<int> streamUnreadMessagesCount() {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) return Stream.value(0);
 
     // ADMIN LOGIC
@@ -514,7 +515,7 @@ class FirestoreService {
   }
 
   Stream<int> streamTotalMessagesCount() {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) return Stream.value(0);
 
     if (user.email == _adminEmail) {
@@ -532,7 +533,7 @@ class FirestoreService {
   }
 
   Stream<int> streamTotalVisitsCount() {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) return Stream.value(0);
 
     // We no longer read global analytics for the dashboard,
@@ -593,7 +594,7 @@ class FirestoreService {
   }
 
   Future<void> saveDeviceToken(String token) async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) return;
 
     // Save to private sub-collection for security
@@ -615,7 +616,7 @@ class FirestoreService {
   }
 
   String buildPublicPortfolioUrl(Map<String, dynamic> data) {
-    final uid = data['uid'] ?? FirebaseAuth.instance.currentUser?.uid ?? '';
+    final uid = data['uid'] ?? PreviewBackend.auth.currentUser?.uid ?? '';
     final username = data['username'] as String?;
     final customDomain = data['customDomain'] as String?;
     final baseUrl = data['publicBaseUrl'] as String? ?? _defaultPublicBaseUrl;
@@ -632,6 +633,7 @@ class FirestoreService {
   }
 
   Future<void> launchURL(String url) async {
+    if(PreviewBackend.enabled) return;
     final Uri uri = Uri.parse(url);
     try {
       if (await canLaunchUrl(uri)) {
@@ -645,7 +647,7 @@ class FirestoreService {
   // --- Message Management ---
 
   DocumentReference<Map<String, dynamic>> _getMessageDoc(String messageId) {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) throw Exception("User not authenticated");
 
     if (user.email == _adminEmail) {
@@ -670,7 +672,7 @@ class FirestoreService {
   // --- Reset / Clear Data ---
 
   Future<void> clearPortfolioData() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = PreviewBackend.auth.currentUser;
     if (user == null) throw Exception("User not authenticated");
 
     // Defines paths based on Admin vs User

@@ -1,3 +1,4 @@
+import '../preview/preview_backend.dart';
 import 'package:flutter/material.dart';
 import '../widgets/studio_route.dart';
 import '../theme/app_theme.dart';
@@ -42,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _notificationSubscription = NotificationService.onMessage.listen((message) {
+    if (!PreviewBackend.enabled) _notificationSubscription = NotificationService.onMessage.listen((message) {
       if (mounted) {
         debugPrint(
             "Message received in foreground: ${message.notification?.title}");
@@ -121,6 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _open(Widget page,{String? tutorialStep}) {
+    if(PreviewBackend.enabled && page is ResumeUploadScreen){PreviewBackend.unavailable(context);return;}
     if(_showTutorial&&tutorialStep!=null){
       _tutorialKey.currentState?.completeStep(tutorialStep);
       Future.delayed(const Duration(milliseconds:500),(){
@@ -156,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
               return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text(name.isEmpty?_greeting:'$_greeting, $name',style:AppTheme.body(context,fontSize:13,fontWeight:FontWeight.w600,color:palette.textSecondary)),
                 SizedBox(height:gap*.5),Text('Your portfolio',style:AppTheme.display(context,fontSize:30,fontWeight:FontWeight.w800,letterSpacing:-.6,height:1.1)),
-                SizedBox(height:gap),SignalPortfolioPanel(name:name.isEmpty?'Your portfolio':name,url:displayUrl,onOpen:url.isEmpty?null:()=>_service.launchURL(url)),
+                SizedBox(height:gap),SignalPortfolioPanel(name:name.isEmpty?'Your portfolio':name,url:displayUrl,onOpen:url.isEmpty?null:()=>PreviewBackend.enabled?PreviewBackend.unavailable(context):_service.launchURL(url)),
               ]);
             }))),
           SliverPadding(padding:EdgeInsets.symmetric(horizontal:inset),sliver:SliverToBoxAdapter(child:AtomSurface(

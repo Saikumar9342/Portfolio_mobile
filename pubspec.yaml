@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  fake_cloud_firestore: 2.5.2
+  firebase_auth_mocks: 0.13.0
   firebase_core: ^2.30.0
   cloud_firestore: ^4.17.0
   firebase_auth: ^4.19.0
@@ -47,6 +49,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/preview/
     - assets/images/brand_logo.png
     - assets/images/brand_logo.svg
     - .env
