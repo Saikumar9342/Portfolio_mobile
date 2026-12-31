@@ -650,7 +650,7 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
                           image: !_isUploadingImage &&
                                   _imageUrlController.text.isNotEmpty
                               ? DecorationImage(
-                                  image: PreviewBackend.enabled&&_imageUrlController.text.startsWith("assets/preview/")?AssetImage(_imageUrlController.text):NetworkImage(_imageUrlController.text),
+                                  image: PreviewBackend.enabled&&_imageUrlController.text.startsWith("assets/preview/")?AssetImage(_imageUrlController.text) as ImageProvider<Object>:NetworkImage(_imageUrlController.text),
                                   fit: BoxFit.cover)
                               : null),
                       child: _isUploadingImage
