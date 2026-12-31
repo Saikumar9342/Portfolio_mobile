@@ -1,15 +1,15 @@
-name: Atom Studio contract and Android review build
+name: Atom flagship real native UI review
 on:
   push:
-    branches: [review/atom-ofcare-1231]
+    branches: [review/atom-flagship-native-1231]
 permissions:
   contents: read
 concurrency:
-  group: atom-ofcare-native-final-1231
+  group: atom-flagship-native-1231
   cancel-in-progress: true
 jobs:
   native:
-    if: github.repository == 'Saikumar9342/Portfolio_mobile' && github.ref == 'refs/heads/review/atom-ofcare-1231' && github.event_name == 'push'
+    if: github.repository == 'Saikumar9342/Portfolio_mobile' && github.ref == 'refs/heads/review/atom-flagship-native-1231' && github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -23,14 +23,15 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 20
       - name: Verify exact reviewed UI adapter source
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '03a67706b6c12b982fc8753c2bef477050675747'
+          test "$(git rev-parse HEAD^)" = '020ca93f9f31dce6a9a18ea2995ed7b83c20ce18'
           test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/atom-studio-review.yml'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code b62ebb6ae371060013bf71979220a9213c87d12d HEAD -- lib/services lib/firebase_options.dart lib/config android/app pubspec.yaml
           test -f lib/studio_ui/studio_ui_config.dart
           test -f test/studio_ui_real_widgets_test.dart
           test -f test/studio_native_geometry_test.dart
@@ -107,7 +108,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          flutter build apk --debug --no-pub --target=lib/main.dart --target-platform=android-arm64,android-x64
+          flutter build apk --debug --no-pub --target=lib/main.dart --target-platform=android-arm64
           test -s build/app/outputs/flutter-apk/app-debug.apk
           echo 'Actual Android debug APK compiles; no install, launch, signing or publication.'
       - name: Confirm CI did not modify tracked application sources
