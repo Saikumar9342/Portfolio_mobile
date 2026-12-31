@@ -169,11 +169,11 @@ void main(){
   )),reviewFont:hasFont));
   await tester.pumpAndSettle();expect(tester.takeException(),isNull);
   final dock=tester.getRect(find.byKey(const ValueKey('atom-nav-silhouette')));
-  expect(dock.width,290);
+  expect(dock.width,324);
   final origin=tester.getTopLeft(find.byKey(key));
   // Sample the actual rendered gap at the first concave neck. Three points
   // across the waist must be primary cobalt: separate touching circles fail.
-  final seam=Offset(dock.left+52+3,dock.top+26)-origin;
+  final seam=Offset(dock.left+60+3,dock.top+30)-origin;
   await tester.runAsync(()async{
     final boundary=key.currentContext!.findRenderObject() as RenderRepaintBoundary;
     final image=await boundary.toImage(pixelRatio:2);
