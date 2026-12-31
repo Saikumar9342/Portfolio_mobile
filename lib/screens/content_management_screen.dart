@@ -2,197 +2,67 @@ import 'package:flutter/material.dart';
 import '../widgets/studio_route.dart';
 import '../theme/app_theme.dart';
 import '../widgets/atom_surface.dart';
+import '../widgets/atom_workspace.dart';
 import 'content_editor_screen.dart';
 import 'skills_manager_screen.dart';
 import 'language_list_screen.dart';
 import '../services/entitlement_service.dart';
 import '../widgets/atom_section_navigation.dart';
 
-class ContentManagementScreen extends StatelessWidget {
-  final bool showTabBar;
-  const ContentManagementScreen({super.key,this.showTabBar=false});
-
-  @override
-  Widget build(BuildContext context) {
-    final entitlementFuture = EntitlementService().getCurrentEntitlement();
-    return Scaffold(
-      bottomNavigationBar:showTabBar?const AtomSectionNavigation(selectedIndex:2):null,
-      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
-      body: Stack(
-        children: [
-
-          CustomScrollView(
-            slivers: [
-              SliverAppBar(
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                leading: IconButton(
-                  icon: Icon(Icons.arrow_back_ios_new_rounded,
-                      color: AppTheme.of(context).textPrimary),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                title: Text(
-                  "Content",
-                  style: AppTheme.display(context, fontWeight: FontWeight.bold,
-                    color: AppTheme.of(context).textPrimary,
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(AppTheme.of(context).inset),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Manage every detail of your portfolio from one place.",
-                        style: AppTheme.body(context, color: AppTheme.of(context).textSecondary,
-                          fontSize: 14,
-                        ),
-                      ),
-                      SizedBox(height: AppTheme.of(context).space),
-                      FutureBuilder(
-                        future: entitlementFuture,
-                        builder: (context, snapshot) {
-                          final canUsePremium =
-                              snapshot.data?.isPremium == true ||
-                                  snapshot.data?.isAdmin == true;
-                          return Padding(
-                            padding: EdgeInsets.zero,
-                            child: Column(
-                              children: [
-                                _buildItem(
-                                  context,
-                                  "Hero Section",
-                                  "Manage your intro text and hero image display.",
-                                  Icons.monitor_rounded,
-                                  () => _navToEditor(
-                                      context, 'Hero Section', 'hero'),
-                                ),
-                                _buildItem(
-                                  context,
-                                  "About & Socials",
-                                  "Update your bio, profile picture, and social links.",
-                                  Icons.person_outline_rounded,
-                                  () => _navToEditor(
-                                      context, 'About & Socials', 'about'),
-                                ),
-                                _buildItem(
-                                  context,
-                                  "Work Expertise",
-                                  "Showcase your services and key achievements.",
-                                  Icons.lightbulb_outline_rounded,
-                                  () => _navToEditor(
-                                      context, 'Expertise', 'expertise'),
-                                ),
-                                _buildItem(
-                                  context,
-                                  "Tech Stack & Skills",
-                                  "Organize your skills into categories.",
-                                  Icons.code_rounded,
-                                  () => Navigator.push(
-                                      context,
-                                      studioRoute(context,
-                                          builder: (_) =>
-                                              const SkillsManagerScreen())),
-                                ),
-                                _buildItem(
-                                  context,
-                                  "Multi-Language${canUsePremium ? '' : ' (Locked)'}",
-                                  "Manage translations for your global audience.",
-                                  canUsePremium
-                                      ? Icons.translate_rounded
-                                      : Icons.lock_rounded,
-                                  () async {
-                                    final allowed = await EntitlementService()
-                                        .ensurePremiumAccess(
-                                      context,
-                                      featureName: "Multi-Language Translation",
-                                    );
-                                    if (!allowed || !context.mounted) return;
-                                    Navigator.push(
-                                      context,
-                                      studioRoute(context,
-                                        builder: (_) =>
-                                            const LanguageListScreen(),
-                                      ),
-                                    );
-                                  },
-                                ),
-                                _buildItem(
-                                  context,
-                                  "Contact Details",
-                                  "Update your email and contact form settings.",
-                                  Icons.email_outlined,
-                                  () => _navToEditor(
-                                      context, 'Contact Info', 'contact'),
-                                ),
-                                _buildItem(
-                                    context,
-                                    "Navigation Menu",
-                                    "Configure your website navigation items.",
-                                    Icons.menu_rounded,
-                                    () => _navToEditor(
-                                        context, 'Navbar', 'navbar')),
-                                _buildItem(
-                                  context,
-                                  "SEO & Meta Tags",
-                                  "Enhance your search visibility and link previews.",
-                                  Icons.travel_explore_rounded,
-                                  () => _navToEditor(
-                                      context, 'SEO Settings', 'seo'),
-                                ),
-                                _buildItem(
-                                  context,
-                                  "Projects Page",
-                                  "Configure the dedicated projects gallery.",
-                                  Icons.work_outline_rounded,
-                                  () => _navToEditor(
-                                      context, 'Projects Page', 'projects_page'),
-                                  isLast: true,
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 40)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildItem(BuildContext context, String title, String subtitle,
-      IconData icon, VoidCallback onTap,
-      {bool isLast = false}) {
-    final p=AppTheme.of(context);
-    return Padding(padding:EdgeInsets.only(bottom:isLast?0:p.rowGap),
-      child:AtomSurface(onTap:onTap,padding:EdgeInsets.all(p.inset),child:Row(children:[
-        Container(padding:EdgeInsets.all(p.rowGap),decoration:BoxDecoration(color:p.accentColor,
-          borderRadius:BorderRadius.circular(p.iconRadius)),
-          child:Icon(icon,color:p.accentForeground,size:24)),
-        SizedBox(width:p.rowGap),
-        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
-          Text(title,style:AppTheme.display(context,fontSize:16,fontWeight:FontWeight.w700)),
-          SizedBox(height:p.rowGap*.3),
-          Text(subtitle,style:AppTheme.body(context,fontSize:12,color:p.textSecondary)),
-        ])),
-        Icon(Icons.chevron_right_rounded,color:p.textSecondary),
-      ])));
-  }
-
-  void _navToEditor(BuildContext context, String title, String docId) {
-    Navigator.push(
-      context,
-      studioRoute(context,
-        builder: (_) => ContentEditorScreen(docId: docId, title: title),
-      ),
-    );
-  }
+class ContentManagementScreen extends StatefulWidget {
+ final bool showTabBar;
+ const ContentManagementScreen({super.key,this.showTabBar=false});
+ @override State<ContentManagementScreen> createState()=>_ContentManagementScreenState();
+}
+class _ContentManagementScreenState extends State<ContentManagementScreen> {
+ late final Future<EntitlementState> _entitlement;
+ @override void initState(){super.initState();_entitlement=EntitlementService().getCurrentEntitlement();}
+ void _open(Widget page)=>Navigator.push(context,studioRoute(context,builder:(_)=>page));
+ void _editor(String title,String id)=>_open(ContentEditorScreen(docId:id,title:title));
+ @override Widget build(BuildContext context){
+  final p=AppTheme.of(context);
+  Widget row(String title,String subtitle,IconData icon,VoidCallback tap)=>AtomWorkspaceRow(title:title,subtitle:subtitle,icon:icon,onTap:tap);
+  return Scaffold(backgroundColor:p.backgroundColor,
+   bottomNavigationBar:widget.showTabBar?const AtomSectionNavigation(selectedIndex:2):null,
+   body:CustomScrollView(slivers:[
+    SliverAppBar(pinned:true,backgroundColor:p.backgroundColor,surfaceTintColor:Colors.transparent,titleSpacing:p.rowGap,
+      title:Text('Content',style:AppTheme.screenTitle(context)),
+      leading:IconButton(tooltip:'Back',icon:const Icon(Icons.arrow_back_rounded),onPressed:()=>Navigator.maybePop(context))),
+    SliverPadding(padding:EdgeInsets.fromLTRB(p.inset,p.rowGap,p.inset,p.space),sliver:SliverToBoxAdapter(
+     child:AtomSurface(padding:EdgeInsets.all(p.rowGap*1.5),child:Row(children:[
+       const AtomIconTile(icon:Icons.description_outlined),SizedBox(width:p.rowGap),
+       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text('Portfolio content',style:AppTheme.sectionTitle(context)),
+        SizedBox(height:p.rowGap*.35),Text('Edit the sections visitors see on your website.',style:AppTheme.meta(context)),
+       ])),
+     ])))),
+    SliverPadding(padding:EdgeInsets.fromLTRB(p.inset,0,p.inset,p.space),sliver:SliverToBoxAdapter(
+     child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      AtomWorkspaceGroup(title:'Your story',children:[
+       row('Hero Section','Intro and hero image',Icons.monitor_outlined,()=>_editor('Hero Section','hero')),
+       row('About & Socials','Bio, profile image and links',Icons.person_outline_rounded,()=>_editor('About & Socials','about')),
+       row('Work Expertise','Services and achievements',Icons.lightbulb_outline_rounded,()=>_editor('Expertise','expertise')),
+      ]),
+      SizedBox(height:p.space),
+      AtomWorkspaceGroup(title:'Your work',children:[
+       row('Tech Stack & Skills','Organize skill categories',Icons.code_rounded,()=>_open(const SkillsManagerScreen())),
+       row('Projects Page','Dedicated project gallery',Icons.work_outline_rounded,()=>_editor('Projects Page','projects_page')),
+      ]),
+      SizedBox(height:p.space),
+      AtomWorkspaceGroup(title:'Website settings',children:[
+       row('Contact Details','Email and contact form',Icons.email_outlined,()=>_editor('Contact Info','contact')),
+       row('Navigation Menu','Website navigation items',Icons.menu_rounded,()=>_editor('Navbar','navbar')),
+       row('SEO & Meta Tags','Search visibility and previews',Icons.travel_explore_rounded,()=>_editor('SEO Settings','seo')),
+       FutureBuilder<EntitlementState>(future:_entitlement,builder:(context,snapshot){
+        final premium=snapshot.data?.isPremium==true||snapshot.data?.isAdmin==true;
+        return row('Multi-Language${premium?'':' (Locked)'}','Manage portfolio translations',
+         premium?Icons.translate_rounded:Icons.lock_outline_rounded,()async{
+          final allowed=await EntitlementService().ensurePremiumAccess(context,featureName:'Multi-Language Translation');
+          if(allowed&&mounted)_open(const LanguageListScreen());
+         });
+       }),
+      ]),
+     ]))),
+   ]));
+ }
 }

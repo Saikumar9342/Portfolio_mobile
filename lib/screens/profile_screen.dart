@@ -10,6 +10,8 @@ import 'domain_settings_screen.dart';
 import '../services/firestore_service.dart';
 import 'payment_screen.dart';
 import '../widgets/atom_section_navigation.dart';
+import '../widgets/atom_surface.dart';
+import '../widgets/atom_workspace.dart';
 
 class ProfileScreen extends StatefulWidget {
   final bool showTabBar;
@@ -173,23 +175,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
             backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
             surfaceTintColor: Colors.transparent,
             leading: IconButton(
-              icon: Icon(Icons.arrow_back_ios_new_rounded,
+              icon: Icon(Icons.arrow_back_rounded,
                   color: AppTheme.of(context).textPrimary),
               onPressed: () => Navigator.pop(context),
             ),
-            title: const Text('Profile'),
+            title: Text('Profile',style:AppTheme.screenTitle(context)),
+            titleSpacing:AppTheme.of(context).rowGap,
             centerTitle: false,
           ),
           SliverPadding(
             padding: EdgeInsets.all(AppTheme.of(context).inset),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                Center(
-                  child: Column(
+                AtomSurface(padding:EdgeInsets.all(AppTheme.of(context).inset),
+                  child: Row(
                     children: [
                       Container(
-                        width: 100,
-                        height: 100,
+                        width: 58,
+                        height: 58,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
                           color: AppTheme.of(context).accentColor,
@@ -200,26 +203,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     ? _nameController.text[0]
                                     : 'S')
                                 .toUpperCase(),
-                            style: AppTheme.display(context, fontSize: 40,
+                            style: AppTheme.display(context, fontSize: 25,
                               fontWeight: FontWeight.bold,
                               color: AppTheme.of(context).accentForeground,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      Text(
-                        user?.email ?? 'Signed in',
-                        style: AppTheme.body(context, fontSize: 14,
-                          color: AppTheme.of(context).textSecondary,
-                        ),
-                      ),
+                      SizedBox(width:AppTheme.of(context).rowGap*1.5),
+                      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                        Text(_nameController.text.isEmpty?'Your profile':_nameController.text,style:AppTheme.sectionTitle(context),maxLines:1,overflow:TextOverflow.ellipsis),
+                        SizedBox(height:AppTheme.of(context).rowGap*.35),
+                        Text(user?.email??'Signed in',style:AppTheme.meta(context),maxLines:2,overflow:TextOverflow.ellipsis),
+                      ])),
                     ],
                   ),
                 ),
-                const SizedBox(height: 40),
-                _buildSectionHeader("PERSONAL INFO"),
-                const SizedBox(height: 16),
+                SizedBox(height:AppTheme.of(context).space),
+                _buildSectionHeader("Personal info"),
+                SizedBox(height:AppTheme.of(context).rowGap),
                 _buildTextField(
                   label: "Display Name",
                   controller: _nameController,
@@ -238,17 +240,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     });
                   },
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height:AppTheme.of(context).rowGap),
                 _buildTextField(
                   label: "Email Address",
                   controller: _emailController,
                   icon: Icons.email_outlined,
                   isEditing: false,
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height:AppTheme.of(context).space*.75),
                 SizedBox(
                   width: double.infinity,
-                  height: 54,
+                  height: 48,
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _updateProfile,
                     style: ElevatedButton.styleFrom(
@@ -269,18 +271,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           )
                         : Text(
-                            "SAVE CHANGES",
+                            "Save changes",
                             style: AppTheme.display(context, fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w600,
                               color: AppTheme.of(context).primaryForeground,
-                              letterSpacing: 1,
+                              letterSpacing: 0,
                             ),
                           ),
                   ),
                 ),
-                const SizedBox(height: 32),
-                _buildSectionHeader("APP SETTINGS"),
-                const SizedBox(height: 16),
+                SizedBox(height:AppTheme.of(context).space),
+                _buildSectionHeader("App settings"),
+                SizedBox(height:AppTheme.of(context).rowGap),
                 _buildActionCard(
                   title: "Domain Settings",
                   subtitle: "Configure public link and custom domain",
@@ -292,7 +294,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         builder: (_) => const DomainSettingsScreen()),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height:AppTheme.of(context).rowGap),
                 _buildActionCard(
                   title: "Upgrade to Premium",
                   subtitle: "Unlock AI tools, custom domain and translations",
@@ -307,7 +309,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height:AppTheme.of(context).rowGap),
                 _buildActionCard(
                   title: "Reset Database",
                   subtitle: "Permanently delete all data to start fresh",
@@ -315,7 +317,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: AppTheme.of(context).errorColor,
                   onTap: _clearDatabase,
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height:AppTheme.of(context).rowGap),
                 _buildActionCard(
                   title: "Sign Out",
                   subtitle: "Log out of your account",
@@ -323,9 +325,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: AppTheme.of(context).errorColor,
                   onTap: _handleLogout,
                 ),
-                const SizedBox(height: 32),
-                _buildSectionHeader("LEGAL"),
-                const SizedBox(height: 16),
+                SizedBox(height:AppTheme.of(context).space),
+                _buildSectionHeader("Legal"),
+                SizedBox(height:AppTheme.of(context).rowGap),
                 _buildActionCard(
                   title: "Privacy Policy",
                   subtitle: "Read our privacy policy",
@@ -334,7 +336,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onTap: () =>
                       _launchUrl('https://atom.anithix.com/privacy-policy'),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height:AppTheme.of(context).rowGap),
                 _buildActionCard(
                   title: "Terms of Service",
                   subtitle: "Read our terms of service",
@@ -355,11 +357,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: AppTheme.display(context, fontSize: 12,
-        fontWeight: FontWeight.bold,
-        color: AppTheme.of(context).textSecondary.withValues(alpha: 0.5),
-        letterSpacing: 1.2,
-      ),
+      style: AppTheme.sectionTitle(context),
     );
   }
 
@@ -371,7 +369,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     VoidCallback? onEditPressed,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: AppTheme.of(context).inset, vertical: AppTheme.of(context).rowGap*.75),
       decoration: BoxDecoration(
         color: AppTheme.of(context).inputFillColor,
         borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
@@ -388,12 +386,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label.toUpperCase(),
-                  style: AppTheme.display(context, fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.of(context).textSecondary.withValues(alpha: 0.5),
-                    letterSpacing: 1.2,
-                  ),
+                  label,
+                  style: AppTheme.meta(context,weight:FontWeight.w500),
                 ),
                 TextField(
                   controller: controller,
@@ -432,56 +426,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required Color color,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius),
-            border: Border.all(color: color.withValues(alpha: 0.1)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
-                ),
-                child: Icon(icon, color: color),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTheme.display(context, fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.of(context).textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: AppTheme.body(context, fontSize: 12,
-                        color: AppTheme.of(context).textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded,
-                  color: color.withValues(alpha: 0.5)),
-            ],
-          ),
-        ),
-      ),
+    return AtomSurface(
+      padding:EdgeInsets.all(AppTheme.of(context).rowGap*.75),
+      child:AtomWorkspaceRow(title:title,subtitle:subtitle,icon:icon,tone:color,onTap:onTap),
     );
   }
 }

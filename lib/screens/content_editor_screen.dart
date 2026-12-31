@@ -6,6 +6,7 @@ import '../services/sound_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/primary_button.dart';
+import '../widgets/atom_surface.dart';
 import '../widgets/action_dialog.dart';
 import '../services/ai_service.dart';
 import '../services/entitlement_service.dart';
@@ -485,16 +486,17 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                 key: _formKey,
                 child: CustomScrollView(
                   slivers: [
-                    SliverAppBar.large(
+                    SliverAppBar(
                       title: Text(widget.title,
                           style:
-                              AppTheme.display(context, fontWeight: FontWeight.bold)),
+                              AppTheme.screenTitle(context)),
+                      titleSpacing:AppTheme.of(context).rowGap,
                       backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
                       surfaceTintColor: Colors.transparent,
                       pinned: true,
                       actions: [
                         Padding(
-                          padding: const EdgeInsets.only(right: 16),
+                          padding: EdgeInsets.only(right: AppTheme.of(context).inset),
                           child: _isSaving
                               ? Center(
                                   child: SizedBox(
@@ -506,23 +508,19 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                                     ),
                                   ),
                                 )
-                              : IconButton(
-                                  icon: Icon(Icons.check_circle,
-                                      color: AppTheme.of(context).primaryColor, size: 32),
-                                  onPressed: _save,
-                                ),
+                              : AtomRoundAction(icon:Icons.check_rounded,tooltip:'Save changes',primary:true,onTap:_save),
                         ),
                       ],
                     ),
                     SliverPadding(
-                      padding: const EdgeInsets.all(20),
+                      padding: EdgeInsets.all(AppTheme.of(context).inset),
                       sliver: SliverList(
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {
                             final entry = _fields.entries.toList()[index];
                             return Padding(
-                              padding: const EdgeInsets.only(bottom: 24),
-                              child: _buildField(entry.key, entry.value),
+                              padding: EdgeInsets.only(bottom: AppTheme.of(context).rowGap),
+                              child: AtomSurface(padding:EdgeInsets.all(AppTheme.of(context).inset),child:_buildField(entry.key, entry.value)),
                             );
                           },
                           childCount: _fields.length,
@@ -538,7 +536,7 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 24),
                                 child: PrimaryButton(
-                                  text: "ADD NEW SKILL SECTION",
+                                  text: "Add skill section",
                                   icon: Icons.playlist_add,
                                   onPressed: _addNewSection,
                                 ),
@@ -556,7 +554,7 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
             : FloatingActionButton.extended(
                 onPressed: _save,
                 label: Text("Save Changes",
-                    style: AppTheme.display(context, fontWeight: FontWeight.bold,color:AppTheme.of(context).primaryForeground)),
+                    style: AppTheme.body(context,fontSize:14,fontWeight:FontWeight.w600,color:AppTheme.of(context).primaryForeground)),
                 icon: const Icon(Icons.save),
                 backgroundColor: AppTheme.of(context).primaryColor,
               ),

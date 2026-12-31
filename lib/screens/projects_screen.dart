@@ -155,14 +155,15 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             pinned: true,
             snap: true,
             centerTitle: false,
+            titleSpacing: AppTheme.of(context).rowGap,
             title: _searching&&!_isSelectionMode?TextField(
               autofocus:true,onChanged:(value)=>setState(()=>_query=value.trim().toLowerCase()),
-              decoration:const InputDecoration(hintText:'Search projects',prefixIcon:Icon(Icons.search)),
+              decoration:const InputDecoration(hintText:'Search projects',isDense:true,prefixIcon:Icon(Icons.search)),
             ):Text(
               _isSelectionMode
                   ? '${_selectedProjectIds.length} Selected'
                   : 'Projects',
-              style: AppTheme.display(context, fontWeight: FontWeight.bold),
+              style: AppTheme.screenTitle(context),
             ),
             backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
             surfaceTintColor: Colors.transparent,
@@ -357,7 +358,7 @@ class _ProjectCard extends StatelessWidget {
    return AtomProjectRow(title:title,subtitle:_text('category').isNotEmpty?_text('category'):(tags.isEmpty?'Project':tags),
      imageUrl:_text('imageUrl'),hasLiveLink:_text('liveLink').trim().isNotEmpty,
      selected:isSelected,selectionMode:selectionMode,onTap:onTap,onLongPress:onLongPress,
-     menu:PopupMenuButton<String>(tooltip:'Project actions',icon:Icon(Icons.more_horiz,color:p.textSecondary),onSelected:(action){
+     menu:PopupMenuButton<String>(tooltip:'Project actions',icon:Icon(Icons.more_horiz,color:p.textSecondary,size:20),onSelected:(action){
       switch(action){case 'live':_launchURL(_text('liveLink'));break;case 'github':_launchURL(_text('githubLink'));break;case 'delete':onDelete();break;}
      },itemBuilder:(_)=>[
       if(_text('liveLink').isNotEmpty)const PopupMenuItem(value:'live',child:Text('Visit site')),
@@ -581,7 +582,7 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
         body: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(AppTheme.of(context).inset),
             children: [
               Text("Project cover",
                   style: AppTheme.body(context, fontSize: 14,
@@ -606,7 +607,7 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
                             borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
                             child: Image.network(
                               _imageUrlController.text,
-                              height: 176,
+                              height: 160,
                               width: double.infinity,
                               fit: BoxFit.cover,
                             ),
@@ -638,7 +639,7 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
                   child: GestureDetector(
                     onTap: _pickImage,
                     child: Container(
-                      height: 176,
+                      height: 160,
                       width: double.infinity,
                       decoration: BoxDecoration(
                           color: AppTheme.of(context).inputFillColor,

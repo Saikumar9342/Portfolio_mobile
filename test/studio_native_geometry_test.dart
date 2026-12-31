@@ -73,7 +73,8 @@ void main(){
   await tester.pumpAndSettle();
   final material=tester.widget<Material>(find.byKey(const ValueKey('atom-surface-material')).first);
   expect((material.shape as ContinuousRectangleBorder).borderRadius,BorderRadius.circular(32));
-  expect(tester.widget<ClipRRect>(find.byKey(const ValueKey('atom-project-thumb'))).borderRadius,BorderRadius.circular(32));
+  final clip=find.byKey(const ValueKey('atom-project-thumb'));
+  expect(tester.widget<ClipRRect>(clip).borderRadius,BorderRadius.circular(tester.getSize(clip).height/2));
   expect(find.byKey(const ValueKey('atom-nav-pill-1')),findsOneWidget);
   expect(tester.getSize(find.byKey(const ValueKey('atom-nav-item-1'))).width,130);
   final context=tester.element(find.text('Group'));

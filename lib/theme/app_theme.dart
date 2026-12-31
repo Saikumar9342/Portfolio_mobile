@@ -52,6 +52,13 @@ class AppTheme {
   static TextStyle body(BuildContext context,{double? fontSize,FontWeight? fontWeight,Color? color,double? letterSpacing,double? height,TextDecoration? decoration})=>
     (Theme.of(context).textTheme.bodyMedium??const TextStyle()).copyWith(fontSize:fontSize,fontWeight:fontWeight,color:color,letterSpacing:letterSpacing,height:height,decoration:decoration);
 
+  // Semantic type hierarchy shared across the real native workspace. The
+  // face, colors and shape/spacing are sourced from the Studio profile.
+  static TextStyle screenTitle(BuildContext context)=>display(context,fontSize:25,fontWeight:FontWeight.w700,letterSpacing:-.55,height:1.15);
+  static TextStyle sectionTitle(BuildContext context)=>display(context,fontSize:18,fontWeight:FontWeight.w700,letterSpacing:-.3,height:1.2);
+  static TextStyle rowTitle(BuildContext context)=>display(context,fontSize:16,fontWeight:FontWeight.w600,letterSpacing:-.2,height:1.25);
+  static TextStyle meta(BuildContext context,{Color? color,FontWeight? weight})=>body(context,fontSize:12,fontWeight:weight??FontWeight.w400,color:color??of(context).textSecondary,height:1.3,letterSpacing:0);
+
   static ThemeData fromStudio(StudioDesignSettings design,{StudioNativeSettings native=const StudioNativeSettings.defaults(),bool reduced=false}) {
     final background=_hex(design.color('background')),surface=_hex(design.color('surface'));
     final foreground=_hex(design.color('foreground')),surfaceForeground=_hex(design.color('surfaceForeground'));
@@ -76,18 +83,18 @@ class AppTheme {
     final input=OutlineInputBorder(borderRadius:fieldRadius,borderSide:BorderSide(color:border));
     return base.copyWith(
       textTheme:texts.copyWith(
-        headlineSmall:TextStyle(fontFamily:displayFont,fontSize:26,fontWeight:FontWeight.w800,color:foreground,letterSpacing:-.8),
+        headlineSmall:TextStyle(fontFamily:displayFont,fontSize:25,fontWeight:FontWeight.w700,color:foreground,letterSpacing:-.55),
         displayLarge:TextStyle(fontFamily:displayFont,fontSize:42,fontWeight:FontWeight.w900,color:foreground,letterSpacing:-1.8),
         bodyMedium:TextStyle(fontSize:14,color:surfaceForeground,height:1.45),
         bodyLarge:TextStyle(fontSize:16,color:surfaceForeground,height:1.45)),
       appBarTheme:AppBarTheme(backgroundColor:background,foregroundColor:foreground,surfaceTintColor:Colors.transparent,elevation:0,centerTitle:false,
-        titleTextStyle:TextStyle(fontFamily:displayFont,fontSize:22,fontWeight:FontWeight.w800,color:foreground),iconTheme:IconThemeData(color:foreground)),
+        titleTextStyle:TextStyle(fontFamily:displayFont,fontSize:25,fontWeight:FontWeight.w700,color:foreground),iconTheme:IconThemeData(color:foreground)),
       inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:surface,contentPadding:EdgeInsets.symmetric(horizontal:native.px('contentInsetPx'),vertical:native.px('rowGapPx')+4),
         border:input,enabledBorder:input,focusedBorder:input.copyWith(borderSide:BorderSide(color:primary,width:2)),
         hintStyle:TextStyle(color:onMuted),labelStyle:TextStyle(color:surfaceForeground)),
       elevatedButtonTheme:ElevatedButtonThemeData(style:ElevatedButton.styleFrom(backgroundColor:primary,foregroundColor:onPrimary,elevation:0,
         minimumSize:const Size(48,48),shape:RoundedRectangleBorder(borderRadius:buttonRadius),
-        textStyle:const TextStyle(fontWeight:FontWeight.w700,fontSize:15))),
+        textStyle:TextStyle(fontFamily:displayFont,fontWeight:FontWeight.w600,fontSize:14))),
       cardTheme:CardThemeData(color:surface,elevation:0,surfaceTintColor:Colors.transparent,
         shape:cardShape,margin:EdgeInsets.only(bottom:native.px('sectionGapPx'))),
       floatingActionButtonTheme:FloatingActionButtonThemeData(backgroundColor:primary,foregroundColor:onPrimary,elevation:0,shape:RoundedRectangleBorder(borderRadius:buttonRadius)),

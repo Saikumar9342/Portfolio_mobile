@@ -12,9 +12,9 @@ class AtomSurface extends StatelessWidget {
    this.onTap,this.onLongPress,this.selected=false});
  @override Widget build(BuildContext context){
    final p=AppTheme.of(context),shape=p.cardShape(nested:nested,
-      side:BorderSide(color:selected?p.primaryColor:p.borderColor,width:selected?2:1));
+      side:selected?BorderSide(color:p.primaryColor,width:2):nested?BorderSide(color:p.borderColor.withValues(alpha:.65)):BorderSide.none);
    return Material(key:const ValueKey('atom-surface-material'),color:p.surfaceColor,
-     shape:shape,elevation:nested?0:1,shadowColor:Colors.black.withValues(alpha:.12),
+     shape:shape,elevation:nested?0:1,shadowColor:p.textPrimary.withValues(alpha:.10),
      clipBehavior:Clip.antiAlias,
      child:InkWell(onTap:onTap,onLongPress:onLongPress,customBorder:shape,
        child:Padding(padding:padding??EdgeInsets.all(p.rowGap),child:child)));
@@ -31,7 +31,7 @@ class AtomRoundAction extends StatelessWidget {
    final p=AppTheme.of(context);
    return Material(color:primary?p.primaryColor:p.surfaceColor,
       borderRadius:BorderRadius.circular(p.iconRadius),clipBehavior:Clip.antiAlias,
-      child:IconButton(onPressed:onTap,tooltip:tooltip,icon:Icon(icon,
-         color:primary?p.primaryForeground:p.textPrimary,size:22)));
+      child:IconButton(onPressed:onTap,tooltip:tooltip,visualDensity:VisualDensity.compact, constraints:const BoxConstraints(minWidth:44,minHeight:44),icon:Icon(icon,
+         color:primary?p.primaryForeground:p.textPrimary,size:21)));
  }
 }
