@@ -33,19 +33,43 @@ test -x "$emu"
 "$emu" -accel-check
 
 flutter create --template app --platforms android --no-pub --project-name atom_studio_link_qa "$qa"
-cp "$root/qa/android/main.dart" "$qa/lib/main.dart"
-python3 - "$qa" "$root" <<'PY'
-import json, pathlib, re, sys, xml.etree.ElementTree as ET
-qa=pathlib.Path(sys.argv[1]); root=pathlib.Path(sys.argv[2])
+# The device harness imports only exact copied renderer/transport source,
+# with the original approved app's exact SharedPreferences versions. This
+# avoids registering ANY unrelated authentication, Firebase or badge plugin.
+python3 - "$qa" "$root" "$out" <<'PY'
+import hashlib, pathlib, re, sys, shutil, xml.etree.ElementTree as ET
+qa=pathlib.Path(sys.argv[1]); root=pathlib.Path(sys.argv[2]); out=pathlib.Path(sys.argv[3])
+files=[
+ 'studio_ui/studio_brand_config.dart','studio_ui/studio_brand_theme.dart',
+ 'studio_ui/studio_design_config.dart','studio_ui/studio_native_cache.dart',
+ 'studio_ui/studio_native_config.dart','studio_ui/studio_ui_config.dart',
+ 'studio_ui/studio_ui_host.dart','studio_ui/studio_ui_theme.dart',
+ 'studio_ui/studio_ui_transport_io.dart','studio_ui/studio_ui_transport_stub.dart',
+ 'theme/app_theme.dart','widgets/atom_navigation.dart','widgets/atom_project_row.dart',
+ 'widgets/atom_surface.dart','widgets/primary_button.dart',
+]
+proof=[]
+for relative in files:
+ source=root/'lib'/relative; dest=qa/'lib'/relative
+ dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source,dest)
+ raw=source.read_bytes()
+ assert raw==dest.read_bytes(),relative
+ proof.append(hashlib.sha256(raw).hexdigest()+'  lib/'+relative)
+(out/'copied-source-sha256.txt').write_text('\n'.join(proof)+'\n')
+main=(root/'qa/android/main.dart').read_text()
+(qa/'lib/main.dart').write_text(main.replace("package:atom_admin/","package:atom_studio_link_qa/"))
 spec=qa/'pubspec.yaml'; text=spec.read_text()
 assert 'dependencies:\n' in text
-spec.write_text(text.replace('dependencies:\n','dependencies:\n  atom_admin:\n    path: '+json.dumps(str(root))+'\n',1))
+text=text.replace('dependencies:\n','dependencies:\n  shared_preferences: 2.5.4\n  shared_preferences_android: 2.4.20\n  shared_preferences_platform_interface: 2.4.1\n',1)
+fonts=qa/'assets/fonts';fonts.mkdir(parents=True,exist_ok=True)
+for name in ['Jersey15-Regular.ttf','Jersey15-OFL.txt']:
+ shutil.copyfile(root/'assets/fonts'/name,fonts/name)
+text=text.replace('  uses-material-design: true','  uses-material-design: true\n  fonts:\n    - family: Jersey 15\n      fonts:\n        - asset: assets/fonts/Jersey15-Regular.ttf',1)
+spec.write_text(text)
 gradle=qa/'android/app/build.gradle.kts'
 text=gradle.read_text()
 assert 'com.example.atom_studio_link_qa' in text and 'compileOptions {' in text
-text=text.replace('compileOptions {','compileOptions {\n        isCoreLibraryDesugaringEnabled = true',1)
-text=text.replace('JavaVersion.VERSION_11','JavaVersion.VERSION_17')
-gradle.write_text(text+'\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")\n}\n')
+gradle.write_text(text.replace('JavaVersion.VERSION_11','JavaVersion.VERSION_17'))
 props=qa/'android/gradle.properties'
 text=props.read_text()
 text=re.sub(r'^org.gradle.jvmargs=.*$', 'org.gradle.jvmargs=-Xmx3G -XX:MaxMetaspaceSize=1G -Dfile.encoding=UTF-8', text, flags=re.M)
@@ -58,10 +82,6 @@ manifest=qa/'android/app/src/main/AndroidManifest.xml'; tree=ET.parse(manifest);
 app=doc.find('application'); assert app is not None
 app.set('{'+a+'}networkSecurityConfig','@xml/qa_network_security')
 doc.insert(0,ET.Element('uses-permission',{'{'+a+'}name':'android.permission.INTERNET'}))
-for name in ['firebase_analytics_collection_enabled','firebase_data_collection_default_enabled','firebase_crashlytics_collection_enabled']:
- ET.SubElement(app,'meta-data',{'{'+a+'}name':name,'{'+a+'}value':'false'})
-# No real Firebase options / google-services plugin or config / auto-init.
-ET.SubElement(app,'provider',{'{'+a+'}name':'com.google.firebase.provider.FirebaseInitProvider','{'+t+'}node':'remove'})
 tree.write(manifest,encoding='unicode')
 xml=qa/'android/app/src/main/res/xml';xml.mkdir(parents=True,exist_ok=True)
 (xml/'qa_network_security.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\n<network-security-config><base-config cleartextTrafficPermitted="false"/><domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">127.0.0.1</domain><domain includeSubdomains="false">localhost</domain></domain-config></network-security-config>')
@@ -70,6 +90,11 @@ test ! -e "$qa/android/app/google-services.json"
 (
  cd "$qa"
  flutter pub get
+ # A clean synthetic harness has no Firebase/auth/payment/badge dependencies.
+ if grep -Eq '^  (firebase_|cloud_firestore|google_sign_in|flutter_app_badger|razorpay_flutter)' pubspec.lock; then
+   echo 'Unexpected unrelated app dependency in isolated harness'; exit 1
+ fi
+ grep -A7 '^  shared_preferences_android:' pubspec.lock
  flutter build apk --debug --target-platform=android-x64 --no-pub \
   --dart-define=ANITHIX_NATIVE_UI_ENABLED=true --dart-define=ANITHIX_NATIVE_QA_LOOPBACK=true
 )
