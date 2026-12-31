@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 'ae707e84766a971a35c4e5d9f1a58f927bc620e1'
+          test "$(git rev-parse HEAD^)" = '670908982bc3203a7d21648c2ef255e53f361f2d'
           test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/atom-studio-review.yml'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -f lib/studio_ui/studio_ui_config.dart
@@ -96,6 +96,7 @@ jobs:
           set -euo pipefail
           flutter test --no-pub
       - name: Upload only synthetic widget rendering review image
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: atom-native-review
