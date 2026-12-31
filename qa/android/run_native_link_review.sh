@@ -11,7 +11,7 @@ adb="$sdk/platform-tools/adb"
 emu="$sdk/emulator/emulator"
 manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
 avdmanager="$sdk/cmdline-tools/latest/bin/avdmanager"
-test -x "$adb" && test -x "$emu" && test -x "$manager" && test -x "$avdmanager"
+test -x "$adb"; test -x "$manager"; test -x "$avdmanager"
 qa="$RUNNER_TEMP/atom-native-link-review-app"
 out="$root/build/native-android-live-review"
 test ! -e "$qa"; mkdir -p "$out"
@@ -27,6 +27,9 @@ curl --fail --show-error --silent --max-time 10 http://127.0.0.1:18781/api/desig
 if [ ! -c /dev/kvm ]; then echo 'KVM device unavailable on this hosted runner'; exit 3; fi
 if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then sudo chown "$(id -un)" /dev/kvm; fi
 test -r /dev/kvm && test -w /dev/kvm
+# Standard GitHub-hosted images may ship SDK tools but no emulator executable.
+if [ ! -x "$emu" ]; then "$manager" --install emulator; fi
+test -x "$emu"
 "$emu" -accel-check
 
 flutter create --template app --platforms android --no-pub --project-name atom_studio_link_qa "$qa"
@@ -72,7 +75,13 @@ test ! -e "$qa/android/app/google-services.json"
 )
 test -s "$qa/build/app/outputs/flutter-apk/app-debug.apk"
 # AOSP system image, no Play account / user device.
-image='system-images;android-34;default;x86_64'
+available="$("$manager" --list)"
+image=''
+for candidate in 'system-images;android-34;default;x86_64' 'system-images;android-35;default;x86_64' 'system-images;android-34;google_apis;x86_64'; do
+  if grep -Fq "$candidate" <<<"$available"; then image="$candidate"; break; fi
+done
+test -n "$image"
+echo "Official isolated emulator image: $image"
 "$manager" --install "$image"
 printf 'no\n' | "$avdmanager" create avd --force -n AtomStudioLinkQA -k "$image" -d pixel_2
 "$emu" -avd AtomStudioLinkQA -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
