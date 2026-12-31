@@ -78,7 +78,9 @@ class _BridgePainter extends CustomPainter {
   const _BridgePainter({required this.widths,required this.gap,required this.bridge,required this.color});
   @override void paint(Canvas canvas,Size size){
     if(bridge==0)return;
-    final y=size.height/2,half=math.min(bridge/2,y*.65),edge=y*.70;
+    // The Studio bridge-depth token is the waist radius. Clamp to the node
+    // geometry to preserve a smooth concave connector at every density.
+    final y=size.height/2,half=math.min(bridge,y*.65),edge=y*.80;
     var boundary=0.0;
     final paint=Paint()..color=color..isAntiAlias=true;
     for(var i=0;i<widths.length-1;i++){

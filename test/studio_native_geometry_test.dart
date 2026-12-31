@@ -125,6 +125,20 @@ void main(){
   tester.view.physicalSize=const Size(390,844);tester.view.devicePixelRatio=1;
   addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
   final key=GlobalKey();
+  // The widget test runtime does not automatically register the SDK icon font.
+  // Load the same pinned Flutter font used by the compiled Android bundle,
+  // so the native review raster displays the actual icon glyphs, not tofu.
+  final sdk=Platform.environment['FLUTTER_ROOT']??'${Platform.environment['RUNNER_TEMP']}/flutter';
+  final materialFont=File('$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  if(Platform.environment['CI']=='true'){
+    expect(materialFont.existsSync(),isTrue,reason:'Pinned SDK MaterialIcons font is required for review raster');
+  }
+  if(materialFont.existsSync()){
+    await tester.runAsync(()async{
+      final loader=FontLoader('MaterialIcons')..addFont(Future.value(ByteData.sublistView(materialFont.readAsBytesSync())));
+      await loader.load();
+    });
+  }
   final font=File('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf');
   final bold=File('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf');
   final hasFont=font.existsSync()&&bold.existsSync();
