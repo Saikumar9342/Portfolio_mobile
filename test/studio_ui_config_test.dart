@@ -40,7 +40,7 @@ void main() {
       payload({}, date:'2026-12-28'),
       '{"schemaVersion":1,"revision":1,"publishedAt":"2026-12-28T10:00:00.000Z","products":{},"secret":"private"}',
       '[]',
-      List.filled(16385, 'a').join(),
+      List.filled(studioUiMaxLength + 1, 'a').join(),
     ];
     for (final bad in hostile) {
       expect(() => StudioUiSettings.parse(bad, 'atom'), throwsFormatException,
@@ -57,6 +57,22 @@ void main() {
     expect(value.unavailable, isEmpty);
     expect(() => StudioUiSettings.parse(payload({
       'atom':{'newField':'new-value'},
+    }), 'atom'), throwsFormatException);
+  });
+  test('current Studio Orbis positions and overrides cannot break Atom', () {
+    final value = StudioUiSettings.parse(payload({
+      'atom': {'radius':'large','density':'tight','modalStyle':'wide'},
+      'orbis': {'layout':'editorial-desk','sidebarToggleOffset':'12',
+        'dashboardSectionOrder':'021','elementOverrides': {
+          'gap': {'dashboard:desk-actions': '12'}
+        }},
+    }), 'atom');
+    expect(value.radius(24), 20);
+    expect(value.spacing(20), 14);
+    expect(value.unavailable, {'modalStyle'});
+    expect(value.values.containsKey('elementOverrides'), isFalse);
+    expect(() => StudioUiSettings.parse(payload({
+      'atom': {'elementOverrides': {'gap': {'dashboard:desk-actions':'12'}}},
     }), 'atom'), throwsFormatException);
   });
   test('empty map retains app defaults', () {

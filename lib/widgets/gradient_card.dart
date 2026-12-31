@@ -19,9 +19,10 @@ class GradientCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = StudioUiHost.of(context).radius(24);
+    final settings = StudioUiHost.of(context);
+    final radius = settings.radius(24);
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: EdgeInsets.only(bottom: settings.spacing(16)),
       decoration: studioUiCard(context: context, radius: 24,
         original: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -50,7 +51,7 @@ class GradientCard extends StatelessWidget {
           onTap: onTap,
           onLongPress: onLongPress,
           child: Padding(
-            padding: padding ?? const EdgeInsets.all(24),
+            padding: padding ?? EdgeInsets.all(settings.spacing(24)),
             child: child,
           ),
         ),

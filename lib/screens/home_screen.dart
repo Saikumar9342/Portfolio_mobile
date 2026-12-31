@@ -418,7 +418,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 12),
                       _ActionPanel(
                         key: _designKey,
-                        title: "Design Engine",
+                        title: "Portfolio appearance",
                         subtitle: "Fine-tune your portfolio visual identity",
                         icon: Icons.auto_awesome_rounded,
                         color: AppTheme.primaryColor,

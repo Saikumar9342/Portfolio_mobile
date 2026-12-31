@@ -29,6 +29,8 @@ ThemeData applyStudioUiTheme(ThemeData base, StudioUiSettings settings) {
   return base.copyWith(
     inputDecorationTheme: original.copyWith(
       filled: input == null ? original.filled : !outlined,
+      contentPadding: settings['density'] == null ? original.contentPadding :
+          EdgeInsets.symmetric(horizontal: settings.spacing(20), vertical: settings.spacing(18)),
       border: outlined ? normal : input == 'filled' ? OutlineInputBorder(borderRadius: shape, borderSide: BorderSide.none) : resize(original.border),
       enabledBorder: outlined ? normal : input == 'filled' ? OutlineInputBorder(borderRadius: shape, borderSide: BorderSide.none) : resize(original.enabledBorder),
       focusedBorder: outlined ? focused : resize(original.focusedBorder),

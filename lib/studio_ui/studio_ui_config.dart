@@ -1,30 +1,38 @@
 import 'dart:convert';
 
-const studioUiProductIds = <String>{
-  'atom', 'orbis', 'graviton', 'lumen', 'forge', 'univault', 'pulse',
-};
+// Synchronized from Studio UI v1 (commit 7b5f9da); supported native rendering is separately allowlisted.
+const studioUiProductIds = <String>{'atom','orbis','graviton','lumen','forge','univault','pulse'};
 const studioUiEnums = <String, Set<String>>{
   'navigation': {'sidebar','top','main','mega','rail','dock','split','compact'},
-  'density': {'compact','comfortable','spacious'},
-  'radius': {'square','soft','rounded'},
-  'layout': {'balanced','media-first','list-first'},
+  'density': {'compact','comfortable','spacious','tight','cozy','relaxed','airy','roomy'},
+  'radius': {'square','soft','rounded','sharp','subtle','medium','large','pill'},
+  'layout': {'balanced','media-first','list-first','wide-gallery','focus','two-column','split','stacked','editorial-desk'},
   'motion': {'standard','reduced'},
   'cardStyle': {'outlined','filled','elevated','flat','accent','inset','glass','framed'},
   'buttonStyle': {'solid','outline','soft','ghost','tonal','pill','raised','split-border'},
   'inputStyle': {'outlined','filled','underline','soft','inset','strong','pill','minimal'},
   'tabStyle': {'underline','pill','segmented','bordered','solid','line-top','vertical','raised'},
   'chipStyle': {'solid','outline','soft','dot','mono','pill','square','strong'},
-  'modalStyle': {'dialog','sheet'},
-  'tableStyle': {'plain','striped'},
-  'loadingStyle': {'skeleton','spinner'},
+  'modalStyle': {'dialog','sheet','wide','fullscreen','bottom-sheet','left-sheet','compact','tall'},
+  'tableStyle': {'plain','striped','bordered','compact','cards','grid','highlight','minimal'},
+  'loadingStyle': {'skeleton','spinner','pulse','shimmer','dots','bar','ring','static'},
+  'sidebarToggleOffset': {'0','2','4','6','8','10','12','14','16','18','20','22','24','26','28','30','32','34','36','38','40','42','44','46','48'},
+  'quickFindOffset': {'0','2','4','6','8','10','12','14','16'},
+  'newDraftOffset': {'0','2','4','6','8','10','12','14','16'},
+  'deskActionsOffset': {'0','2','4','6','8','10','12','14','16','18','20','22','24'},
+  'postsActionsOffset': {'0','2','4','6','8','10','12','14','16','18','20','22','24'},
+  'calendarToolbarOffset': {'0','2','4','6','8','10','12','14','16','18','20','22','24'},
+  'dashboardSectionOrder': {'012','021','102','120','201','210'},
+  'dashboardActivityOrder': {'0123','0132','0213','0231','0312','0321','1023','1032','1203','1230','1302','1320','2013','2031','2103','2130','2301','2310','3012','3021','3102','3120','3201','3210'},
 };
 const studioUiNativeCapabilities = <String, Set<String>>{
-  'radius': {'square','soft','rounded'},
+  'radius': {'square','soft','rounded','sharp','subtle','medium','large','pill'},
+  'density': {'tight','compact','cozy','comfortable','relaxed','airy','spacious','roomy'},
   'cardStyle': {'outlined','filled','elevated'},
   'buttonStyle': {'solid','outline'},
   'inputStyle': {'outlined','filled'},
 };
-const studioUiMaxLength = 16384;
+const studioUiMaxLength = 262144;
 
 class StudioUiSettings {
   final int revision;
@@ -39,9 +47,24 @@ class StudioUiSettings {
 
   String? operator [](String field) => values[field];
   double radius(double fallback) => switch (values['radius']) {
-    'square' => 0,
-    'soft' => 12,
+    'square' || 'sharp' => 0,
+    'subtle' => 6,
+    'soft' || 'medium' => 12,
+    'large' => 20,
     'rounded' => 28,
+    'pill' => 32,
+    _ => fallback,
+  };
+
+  double spacing(double fallback) => switch (values['density']) {
+    'tight' => fallback * .70,
+    'compact' => fallback * .80,
+    'cozy' => fallback * .90,
+    'comfortable' => fallback,
+    'relaxed' => fallback * 1.10,
+    'airy' => fallback * 1.20,
+    'spacious' => fallback * 1.30,
+    'roomy' => fallback * 1.40,
     _ => fallback,
   };
 
@@ -77,11 +100,27 @@ class StudioUiSettings {
       }
       for (final setting in fields.entries) {
         final value = setting.value;
-        // Foreign products may acquire new v1 fields/variants independently.
-        // Validate their bounded string shape only; never apply their settings.
+        // Ignore a foreign product's bounded, nested Orbis overrides completely.
+        // They are never applied to Atom, even when they contain matching names.
+        if (entry.key == 'orbis' && setting.key == 'elementOverrides' &&
+            value is Map<String, dynamic> && value.length <= 13) {
+          var count = 0;
+          for (final map in value.values) {
+            if (map is! Map<String, dynamic>) {
+              throw const FormatException('Invalid foreign overrides');
+            }
+            count += map.length;
+            if (count > 4000 || map.entries.any((pair) =>
+                pair.key.length > 180 || pair.value is! String ||
+                (pair.value as String).length > 64)) {
+              throw const FormatException('Invalid foreign overrides');
+            }
+          }
+          continue;
+        }
         if (!RegExp(r'^[a-z][a-zA-Z0-9]{0,47}$').hasMatch(setting.key) ||
             value is! String ||
-            !RegExp(r'^[a-z][a-z0-9-]{0,63}$').hasMatch(value)) {
+            !RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$').hasMatch(value)) {
           throw const FormatException('Invalid UI field shape');
         }
         if (entry.key != product) continue;

@@ -93,7 +93,7 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          'Design Engine',
+          'Portfolio appearance',
           style: GoogleFonts.outfit(
             fontWeight: FontWeight.bold,
             color: AppTheme.textPrimary,
@@ -131,7 +131,7 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Global Theme",
+                    "Portfolio website theme",
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
