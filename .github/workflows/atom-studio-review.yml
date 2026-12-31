@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: atom-ofcare-1231
+  group: atom-ofcare-native-final-1231
   cancel-in-progress: true
 jobs:
   native:
@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '670908982bc3203a7d21648c2ef255e53f361f2d'
+          test "$(git rev-parse HEAD^)" = '9de54ae231812a8be8f506e0151afad27139a9a0'
           test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/atom-studio-review.yml'
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -f lib/studio_ui/studio_ui_config.dart
