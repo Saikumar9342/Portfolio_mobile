@@ -12,6 +12,9 @@ import 'payment_screen.dart';
 import '../widgets/atom_section_navigation.dart';
 import '../widgets/atom_surface.dart';
 import '../widgets/atom_workspace.dart';
+import '../widgets/atom_project_gallery.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'projects_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   final bool showTabBar;
@@ -23,6 +26,8 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final _nameController = TextEditingController();
+  final _portfolioService=FirestoreService();
+  late final Stream<QuerySnapshot> _projectStream;
   final _emailController = TextEditingController();
   bool _isLoading = false;
   bool _isNameEditing = false;
@@ -31,6 +36,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _loadUserData();
+    _projectStream=_portfolioService.streamProjects();
   }
 
   @override
@@ -197,8 +203,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
                           color: AppTheme.of(context).accentColor,
                         ),
-                        child: Center(
-                          child: Text(
+                        child: ClipRRect(borderRadius:BorderRadius.circular(AppTheme.of(context).iconRadius),child: Center(
+                          child: (user?.photoURL??'').startsWith('https://')?Image.network(user!.photoURL!,width:58,height:58,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Text(_nameController.text.isEmpty?'?':_nameController.text[0].toUpperCase(),style:AppTheme.sectionTitle(context))):Text(
                             (_nameController.text.isNotEmpty
                                     ? _nameController.text[0]
                                     : 'S')
@@ -208,7 +214,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               color: AppTheme.of(context).accentForeground,
                             ),
                           ),
-                        ),
+                        )),
                       ),
                       SizedBox(width:AppTheme.of(context).rowGap*1.5),
                       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -220,6 +226,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 SizedBox(height:AppTheme.of(context).space),
+                StreamBuilder<QuerySnapshot>(stream:_projectStream,builder:(context,snapshot){
+                  final p=AppTheme.of(context);
+                  final docs=(snapshot.data?.docs??[]).where((doc){
+                    final d=doc.data() as Map<String,dynamic>;
+                    return d['userId']!=null?d['userId']==user?.uid:_portfolioService.isCurrentUserAdmin;
+                  }).take(4).toList();
+                  if(!snapshot.hasData||docs.isEmpty)return const SizedBox.shrink();
+                  return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                    AtomSectionHeading(title:'Portfolio works',detail:'View all',onTap:()=>Navigator.push(context,studioRoute(context,builder:(_)=>const ProjectsScreen()))),
+                    LayoutBuilder(builder:(context,box){
+                       final cols=AtomGalleryLayout.columns(context,box.maxWidth),width=(box.maxWidth-(cols-1)*p.rowGap)/cols;
+                       return Wrap(spacing:p.rowGap,runSpacing:p.rowGap,children:[
+                         for(final doc in docs)SizedBox(width:width,child:Builder(builder:(context){
+                           final d=doc.data() as Map<String,dynamic>;
+                           return AtomGalleryCard(title:(d['title']??'Untitled').toString(),category:(d['category']??'Project').toString(),
+                             imageUrl:(d['imageUrl']??'').toString(),linked:(d['liveLink']??'').toString().trim().isNotEmpty,
+                             onTap:()=>Navigator.push(context,studioRoute(context,builder:(_)=>ProjectEditorScreen(docId:doc.id,initialData:d))));
+                         })),
+                       ]);
+                    }),
+                    SizedBox(height:p.space),
+                  ]);
+                }),
                 _buildSectionHeader("Personal info"),
                 SizedBox(height:AppTheme.of(context).rowGap),
                 _buildTextField(

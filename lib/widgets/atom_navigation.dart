@@ -9,7 +9,7 @@ class AtomNavigation extends StatelessWidget {
   final ValueChanged<int> onSelected;
   const AtomNavigation({super.key,required this.selectedIndex,required this.onSelected});
   static const labels=['Home','Projects','Content','Profile'];
-  static const icons=[Icons.home_outlined,Icons.folder_outlined,Icons.description_outlined,Icons.person_outline_rounded];
+  static const icons=[Icons.home_outlined,Icons.grid_view_rounded,Icons.edit_note_rounded,Icons.person_outline_rounded];
 
   @override Widget build(BuildContext context){
     final p=AppTheme.of(context),n=p.native,duration=p.motion(context);
@@ -17,6 +17,7 @@ class AtomNavigation extends StatelessWidget {
       padding:EdgeInsets.fromLTRB(p.inset,p.rowGap,p.inset,p.rowGap),
       child:LayoutBuilder(builder:(context,c){
         final h=n.px('navHeightPx');
+        if(n.navStyle=='pill')return _PillRail(selected:selectedIndex,onSelected:onSelected,available:c.maxWidth);
         final gap=n.px('navGapPx');
         final available=math.max(0.0,c.maxWidth-gap*3);
         final d=math.min(math.min(math.max(44.0,n.px('navButtonDiameterPx')),h),available/4);
@@ -76,6 +77,54 @@ class AtomNavigation extends StatelessWidget {
       }),
     ));
   }
+}
+
+/// One continuous editorial rail; no fused circle or bridge in pill mode.
+class _PillRail extends StatelessWidget {
+ final int selected;
+ final ValueChanged<int> onSelected;
+ final double available;
+ const _PillRail({required this.selected,required this.onSelected,required this.available});
+ @override Widget build(BuildContext context){
+  final p=AppTheme.of(context),n=p.native;
+  final outline=n.px('navOutlinePx'),gap=n.px('navGapPx'),h=n.px('navHeightPx');
+  final usable=math.max(0.0,available-outline*2-gap*3);
+  final d=math.min(math.min(math.max(44.0,n.px('navButtonDiameterPx')),h-outline*2),usable/4);
+  if(d<44||MediaQuery.textScalerOf(context).scale(1)>1.35){
+   return NavigationBar(key:const ValueKey('atom-nav-bar'),height:math.max(64.0,h),
+     animationDuration:p.motion(context),selectedIndex:selected,onDestinationSelected:onSelected,
+     backgroundColor:p.surfaceColor,indicatorColor:p.accentColor,
+     destinations:[for(var i=0;i<4;i++)NavigationDestination(icon:Icon(AtomNavigation.icons[i]),label:AtomNavigation.labels[i])]);
+  }
+  final active=math.max(d,math.min(n.px('navActiveWidthPx'),usable-d*3));
+  // Invert semantic surface/text for a contrasted rail in both themes.
+  final rail=p.textPrimary,ink=p.surfaceColor;
+  return SizedBox(height:h,child:Center(child:TweenAnimationBuilder<double>(
+   key:ValueKey('atom-nav-pill-$selected'),tween:Tween(begin:d,end:active),duration:p.motion(context),curve:Curves.easeOutCubic,
+   builder:(context,w,_)=>Material(key:const ValueKey('atom-pill-rail'),color:rail,
+    shape:const StadiumBorder(),clipBehavior:Clip.antiAlias,
+    child:Padding(padding:EdgeInsets.all(outline),child:Row(mainAxisSize:MainAxisSize.min,children:[
+     for(var i=0;i<4;i++)...[
+      if(i>0)SizedBox(width:gap),
+      SizedBox(key:ValueKey('atom-nav-item-$i'),width:i==selected?w:d,height:d,
+       child:Semantics(label:AtomNavigation.labels[i],button:true,selected:selected==i,onTap:()=>onSelected(i),
+        child:ExcludeSemantics(child:Tooltip(message:AtomNavigation.labels[i],
+         child:Material(key:ValueKey('atom-nav-surface-$i'),color:selected==i?p.primaryColor:Colors.transparent,
+          shape:const StadiumBorder(),clipBehavior:Clip.antiAlias,
+          child:InkWell(onTap:()=>onSelected(i),customBorder:const StadiumBorder(),child:Center(
+           child:Row(mainAxisSize:MainAxisSize.min,children:[
+            Icon(AtomNavigation.icons[i],size:math.min(22.0,d*.46),color:selected==i?p.primaryForeground:ink),
+            if(selected==i&&w>d+34)...[
+             SizedBox(width:p.rowGap*.5),
+             Flexible(child:Text(AtomNavigation.labels[i],maxLines:1,overflow:TextOverflow.ellipsis,
+              style:AppTheme.meta(context,color:p.primaryForeground,weight:FontWeight.w600))),
+            ],
+           ]))),
+         ))))),
+     ]
+    ]))),
+  )));
+ }
 }
 
 class _BridgePainter extends CustomPainter {

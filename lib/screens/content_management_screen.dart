@@ -3,6 +3,7 @@ import '../widgets/studio_route.dart';
 import '../theme/app_theme.dart';
 import '../widgets/atom_surface.dart';
 import '../widgets/atom_workspace.dart';
+import '../widgets/atom_project_gallery.dart';
 import 'content_editor_screen.dart';
 import 'skills_manager_screen.dart';
 import 'language_list_screen.dart';
@@ -16,6 +17,7 @@ class ContentManagementScreen extends StatefulWidget {
 }
 class _ContentManagementScreenState extends State<ContentManagementScreen> {
  late final Future<EntitlementState> _entitlement;
+ int _filter=0;
  @override void initState(){super.initState();_entitlement=EntitlementService().getCurrentEntitlement();}
  void _open(Widget page)=>Navigator.push(context,studioRoute(context,builder:(_)=>page));
  void _editor(String title,String id)=>_open(ContentEditorScreen(docId:id,title:title));
@@ -36,20 +38,21 @@ class _ContentManagementScreenState extends State<ContentManagementScreen> {
         SizedBox(height:p.rowGap*.35),Text('Edit the sections visitors see on your website.',style:AppTheme.meta(context)),
        ])),
      ])))),
+    SliverToBoxAdapter(child:Padding(padding:EdgeInsets.only(bottom:p.rowGap),child:AtomGalleryFilters(labels:const ['All sections','Story','Work','Website'],selected:_filter,onSelected:(i)=>setState(()=>_filter=i)))),
     SliverPadding(padding:EdgeInsets.fromLTRB(p.inset,0,p.inset,p.space),sliver:SliverToBoxAdapter(
      child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      AtomWorkspaceGroup(title:'Your story',children:[
+      if(_filter==0||_filter==1)AtomWorkspaceGroup(title:'Your story',children:[
        row('Hero Section','Intro and hero image',Icons.monitor_outlined,()=>_editor('Hero Section','hero')),
        row('About & Socials','Bio, profile image and links',Icons.person_outline_rounded,()=>_editor('About & Socials','about')),
        row('Work Expertise','Services and achievements',Icons.lightbulb_outline_rounded,()=>_editor('Expertise','expertise')),
       ]),
-      SizedBox(height:p.space),
-      AtomWorkspaceGroup(title:'Your work',children:[
+      if(_filter==0)SizedBox(height:p.space),
+      if(_filter==0||_filter==2)AtomWorkspaceGroup(title:'Your work',children:[
        row('Tech Stack & Skills','Organize skill categories',Icons.code_rounded,()=>_open(const SkillsManagerScreen())),
        row('Projects Page','Dedicated project gallery',Icons.work_outline_rounded,()=>_editor('Projects Page','projects_page')),
       ]),
-      SizedBox(height:p.space),
-      AtomWorkspaceGroup(title:'Website settings',children:[
+      if(_filter==0)SizedBox(height:p.space),
+      if(_filter==0||_filter==3)AtomWorkspaceGroup(title:'Website settings',children:[
        row('Contact Details','Email and contact form',Icons.email_outlined,()=>_editor('Contact Info','contact')),
        row('Navigation Menu','Website navigation items',Icons.menu_rounded,()=>_editor('Navbar','navbar')),
        row('SEO & Meta Tags','Search visibility and previews',Icons.travel_explore_rounded,()=>_editor('SEO Settings','seo')),

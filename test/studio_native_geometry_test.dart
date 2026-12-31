@@ -12,6 +12,7 @@ import 'package:atom_admin/studio_ui/studio_design_config.dart';
 import 'package:atom_admin/studio_ui/studio_ui_host.dart';
 import 'package:atom_admin/theme/app_theme.dart';
 import 'package:atom_admin/widgets/atom_project_row.dart';
+import 'package:atom_admin/widgets/atom_project_gallery.dart';
 import 'package:atom_admin/widgets/atom_navigation.dart';
 import 'package:atom_admin/widgets/atom_surface.dart';
 import 'package:atom_admin/widgets/primary_button.dart';
@@ -124,6 +125,28 @@ void main(){
   await tester.pumpAndSettle();expect(find.byKey(const ValueKey('atom-nav-pill-0')),findsOneWidget);
   expect(tester.takeException(),isNull);await tester.pumpWidget(const SizedBox.shrink());
  });
+ testWidgets('real gallery layout responds to width and navigable filters',(tester)async{
+  tester.view.physicalSize=const Size(320,650);tester.view.devicePixelRatio=1;
+  addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
+  int filter=-1;bool opened=false;
+  await tester.pumpWidget(host(raw,Scaffold(body:Column(children:[
+    AtomGalleryFilters(labels:const ['All projects','Live links','No link'],selected:0,onSelected:(i)=>filter=i),
+    Expanded(child:Builder(builder:(context){
+      final p=AppTheme.of(context);
+      return Padding(padding:EdgeInsets.all(p.inset),child:LayoutBuilder(builder:(context,box){
+        final cols=AtomGalleryLayout.columns(context,box.maxWidth);
+        expect(cols,1);
+        return GridView.count(crossAxisCount:cols,mainAxisExtent:AtomGalleryLayout.tileExtent(context,box.maxWidth,cols),
+          children:[AtomGalleryCard(title:'Long project title for mobile accessibility',category:'A very long category name',imageUrl:'',linked:true,onTap:()=>opened=true)]);
+      }));
+    })),
+  ]),bottomNavigationBar:AtomNavigation(selectedIndex:1,onSelected:(_){}))));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Live links'));expect(filter,1);
+  await tester.tap(find.byType(AtomGalleryCard));expect(opened,isTrue);
+  expect(tester.takeException(),isNull);
+  await tester.pumpWidget(const SizedBox.shrink());
+ });
  testWidgets('render review screenshot using actual native Flutter widgets, synthetic local records only',(tester)async{
   tester.view.physicalSize=const Size(390,844);tester.view.devicePixelRatio=1;
   addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
@@ -155,42 +178,40 @@ void main(){
   }
   await tester.pumpWidget(host(raw,RepaintBoundary(key:key,child:Scaffold(
    appBar:AppBar(title:const Text('Projects'),actions:[AtomRoundAction(icon:Icons.search,tooltip:'Search',primary:true,onTap:(){}),const SizedBox(width:8)]),
-   body:Builder(builder:(context){
-    final p=AppTheme.of(context);
-    return Padding(padding:EdgeInsets.all(p.inset),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-     for(final group in [ ['Without live link (02)','Example portfolio','Mobile layout'], ['With live link (02)','Web workspace','Design library'] ])...[
-       AtomProjectGroup(heading:group[0],rows:[
-         for(final title in group.skip(1))AtomProjectRow(title:title,subtitle:'Portfolio / Website',imageUrl:'',hasLiveLink:group[0].startsWith('With live'),onTap:(){},onLongPress:(){}),
-       ]),
-       SizedBox(height:p.space),
-     ],
-    ]));
-   }),
+   body:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+     AtomGalleryFilters(labels:const ['All projects','Live links','No link'],selected:0,onSelected:(_){}),
+     Expanded(child:Builder(builder:(context){
+      final p=AppTheme.of(context);
+      return Padding(padding:EdgeInsets.all(p.inset),child:LayoutBuilder(builder:(context,box){
+       final cols=AtomGalleryLayout.columns(context,box.maxWidth);
+       return GridView.builder(itemCount:6,gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(
+         crossAxisCount:cols,crossAxisSpacing:p.rowGap,mainAxisSpacing:p.rowGap,
+         mainAxisExtent:AtomGalleryLayout.tileExtent(context,box.maxWidth,cols)),
+         itemBuilder:(context,i)=>AtomGalleryCard(title:['Portfolio','Web workspace','Design library','Mobile layout','Case study','Project editor'][i],category:'Portfolio / Website',imageUrl:'',linked:i.isEven,onTap:(){}));
+      }));
+     })),
+   ]),
    bottomNavigationBar:AtomNavigation(selectedIndex:1,onSelected:(_){}),
   )),reviewFont:hasFont));
   await tester.pumpAndSettle();expect(tester.takeException(),isNull);
-  final dock=tester.getRect(find.byKey(const ValueKey('atom-nav-silhouette')));
-  expect(dock.width,324);
+  final dock=tester.getRect(find.byKey(const ValueKey('atom-pill-rail')));
+  expect(dock.width,272);
+  expect(find.byKey(const ValueKey('atom-nav-silhouette')),findsNothing);
   final origin=tester.getTopLeft(find.byKey(key));
-  // Sample the actual rendered gap at the first concave neck. Three points
-  // across the waist must be primary cobalt: separate touching circles fail.
-  final seam=Offset(dock.left+60+3,dock.top+30)-origin;
+  final seam=Offset(dock.left+4+48+2,dock.center.dy)-origin;
+  final active=tester.getRect(find.byKey(const ValueKey('atom-nav-surface-1')));
+  final accent=Offset(active.center.dx,active.bottom-6)-origin;
   await tester.runAsync(()async{
     final boundary=key.currentContext!.findRenderObject() as RenderRepaintBoundary;
     final image=await boundary.toImage(pixelRatio:2);
     final rgba=await image.toByteData(format:ui.ImageByteFormat.rawRgba);
-    for(final dy in [-15,0,15]){
-      final ix=(seam.dx*2).round(),iy=((seam.dy+dy)*2).round();
+    List<int> pixel(Offset point){
+      final ix=(point.dx*2).round(),iy=(point.dy*2).round();
       final start=(iy*image.width+ix)*4;
-      expect([for(int i=0;i<4;i++)rgba!.getUint8(start+i)],[0x34,0x48,0xC5,0xFF],
-        reason:'A continuous cobalt bridge covers the visible neck');
+      return [for(int i=0;i<4;i++)rgba!.getUint8(start+i)];
     }
-    for(final dy in [-24,24]){
-      final ix=(seam.dx*2).round(),iy=((seam.dy+dy)*2).round();
-      final start=(iy*image.width+ix)*4;
-      expect([for(int i=0;i<4;i++)rgba!.getUint8(start+i)],[0xF0,0xF0,0xF0,0xFF],
-        reason:'The outer edges remain concave, not a solid rounded bar');
-    }
+    expect(pixel(seam),[0x14,0x17,0x18,0xFF],reason:'continuous dark rail, no fused bubbles');
+    expect(pixel(accent),[0x34,0x48,0xC5,0xFF],reason:'selected Studio-primary pill');
     final bytes=await image.toByteData(format:ui.ImageByteFormat.png);
     final directory=Directory('build/native-review');await directory.create(recursive:true);
     await File('${directory.path}/atom-projects.png').writeAsBytes(bytes!.buffer.asUint8List());

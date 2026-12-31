@@ -4,8 +4,8 @@ import 'dart:convert';
 /// if there is no published snapshot or no network; not independent settings.
 const nativeGeometryDefaults = <String,int>{
   'cardRadiusPx':24,'nestedRadiusPx':12,'buttonRadiusPx':28,'fieldRadiusPx':16,
-  'iconRadiusPx':999,'navHeightPx':64,'navButtonDiameterPx':60,
-  'navActiveWidthPx':126,'navOutlinePx':4,'navBridgePx':22,'navGapPx':6,
+  'iconRadiusPx':999,'navHeightPx':58,'navButtonDiameterPx':48,
+  'navActiveWidthPx':108,'navOutlinePx':4,'navBridgePx':0,'navGapPx':4,
   'contentInsetPx':16,'sectionGapPx':16,'rowGapPx':8,
 };
 const nativeGeometryBounds = <String,(int,int)>{
@@ -25,7 +25,7 @@ class StudioNativeSettings {
   final String navStyle,cardShape,thumbShape;
   final int motionDurationMs;
   const StudioNativeSettings.defaults():revision=0,geometry=nativeGeometryDefaults,
-    navStyle='connected',cardShape='rounded',thumbShape='rounded',motionDurationMs=220;
+    navStyle='pill',cardShape='rounded',thumbShape='rounded',motionDurationMs=220;
   StudioNativeSettings._(this.revision,Map<String,int> geometry,this.navStyle,
       this.cardShape,this.thumbShape,this.motionDurationMs):geometry=Map.unmodifiable(geometry);
   double px(String key)=>geometry[key]!.toDouble();

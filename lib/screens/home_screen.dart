@@ -14,7 +14,7 @@ import '../widgets/atom_navigation.dart';
 import '../widgets/atom_surface.dart';
 import '../widgets/signal_workspace.dart';
 import '../widgets/atom_workspace.dart';
-import '../widgets/atom_project_row.dart';
+import '../widgets/atom_project_gallery.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/notification_service.dart';
@@ -154,11 +154,54 @@ class _HomeScreenState extends State<HomeScreen> {
         }),
         body:CustomScrollView(controller:_scrollController,slivers:[
           SliverAppBar(pinned:true,backgroundColor:palette.backgroundColor,surfaceTintColor:Colors.transparent,automaticallyImplyLeading:false,
-            title:Row(children:[Container(width:38,height:38,padding:EdgeInsets.all(palette.rowGap*.65),decoration:BoxDecoration(color:palette.primaryColor,borderRadius:BorderRadius.circular(palette.iconRadius)),child:const BrandLogo(size:26)),SizedBox(width:palette.rowGap),Text((StudioUiHost.brandOf(context).displayName??'Atom').toUpperCase(),style:AppTheme.display(context,fontSize:19,fontWeight:FontWeight.w700,letterSpacing:.65))]),
-            actions:[StreamBuilder<int>(stream:_unreadStream,builder:(context,snapshot){
+            title:Row(children:[Container(width:38,height:38,padding:EdgeInsets.all(palette.rowGap*.65),decoration:BoxDecoration(color:palette.primaryColor,borderRadius:BorderRadius.circular(palette.iconRadius)),child:const BrandLogo(size:26)),SizedBox(width:palette.rowGap),Flexible(child:Text((StudioUiHost.brandOf(context).displayName??'Atom').toUpperCase(),maxLines:1,overflow:TextOverflow.ellipsis,style:AppTheme.display(context,fontSize:19,fontWeight:FontWeight.w700,letterSpacing:.65)))]),
+            actions:[AtomRoundAction(tooltip:'Search projects',onTap:()=>_open(const ProjectsScreen(showTabBar:true,startSearch:true)),icon:Icons.search_rounded),SizedBox(width:palette.rowGap*.5),StreamBuilder<int>(stream:_unreadStream,builder:(context,snapshot){
               final count=snapshot.data??0;
               return Material(color:palette.surfaceColor,borderRadius:BorderRadius.circular(palette.iconRadius),child:IconButton(tooltip:count>0?'Inquiries, $count unread':'Inquiries',onPressed:()=>_open(const InquiriesScreen()),icon:Badge(isLabelVisible:count>0, label:Text(count>99?'99+':'$count'),child:const Icon(Icons.notifications_none_rounded))));
             }),SizedBox(width:palette.rowGap),AtomRoundAction(tooltip:'Profile',onTap:()=>_open(const ProfileScreen(showTabBar:true)),icon:Icons.person_outline_rounded),SizedBox(width:gap*.4)]),
+          SliverPadding(padding:EdgeInsets.fromLTRB(inset,palette.rowGap,inset,gap),sliver:SliverToBoxAdapter(
+            child:StreamBuilder<QuerySnapshot>(stream:_projectStream,builder:(context,snapshot){
+              final uid=FirebaseAuth.instance.currentUser?.uid;
+              final docs=(snapshot.data?.docs??[]).where((doc){
+                final data=doc.data() as Map<String,dynamic>;
+                return data['userId']!=null?data['userId']==uid:_service.isCurrentUserAdmin;
+              }).take(3).toList();
+              return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                AtomSectionHeading(title:'Your work',detail:'View all',onTap:()=>_open(const ProjectsScreen(showTabBar:true),tutorialStep:'projects')),
+                if(snapshot.hasError)AtomSurface(padding:EdgeInsets.all(palette.inset),child:Text('Projects unavailable. Open Projects to retry.',style:AppTheme.meta(context)),onTap:()=>_open(const ProjectsScreen(showTabBar:true)))
+                else if(snapshot.connectionState==ConnectionState.waiting&&!snapshot.hasData)
+                    AtomSurface(padding:EdgeInsets.all(palette.space),child:const Center(child:CircularProgressIndicator()))
+                else if(docs.isEmpty)
+                  AtomSurface(padding:EdgeInsets.all(palette.inset),onTap:()=>_open(const ProjectEditorScreen()),child:Row(children:[
+                    const AtomIconTile(icon:Icons.add_rounded),SizedBox(width:palette.rowGap),
+                    Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                      Text('Your first project',style:AppTheme.sectionTitle(context)),
+                      Text('Add a cover and showcase your work.',style:AppTheme.meta(context)),
+                    ])),const Icon(Icons.arrow_outward_rounded),
+                  ]))
+                else Builder(builder:(context){
+                  final doc=docs.first,d=doc.data() as Map<String,dynamic>;
+                  return AtomGalleryCard(title:(d['title']??'Untitled').toString(),category:(d['category']??'Project').toString(),
+                    imageUrl:(d['imageUrl']??'').toString(),linked:(d['liveLink']??'').toString().trim().isNotEmpty,
+                    featured:true,onTap:()=>_open(ProjectEditorScreen(docId:doc.id,initialData:d)));
+                }),
+                if(docs.length>1)...[
+                  SizedBox(height:palette.rowGap),
+                  LayoutBuilder(builder:(context,box){
+                    final cols=AtomGalleryLayout.columns(context,box.maxWidth);
+                    final width=(box.maxWidth-(cols-1)*palette.rowGap)/cols;
+                    return Wrap(spacing:palette.rowGap,runSpacing:palette.rowGap,children:[
+                      for(final doc in docs.skip(1))SizedBox(width:width,child:Builder(builder:(context){
+                        final d=doc.data() as Map<String,dynamic>;
+                        return AtomGalleryCard(title:(d['title']??'Untitled').toString(),category:(d['category']??'Project').toString(),
+                          imageUrl:(d['imageUrl']??'').toString(),linked:(d['liveLink']??'').toString().trim().isNotEmpty,
+                          onTap:()=>_open(ProjectEditorScreen(docId:doc.id,initialData:d)));
+                      })),
+                    ]);
+                  }),
+                ],
+              ]);
+            }))),
           SliverPadding(padding:EdgeInsets.fromLTRB(inset,palette.rowGap,inset,gap),sliver:SliverToBoxAdapter(
             child:StreamBuilder<DocumentSnapshot<Map<String,dynamic>>>(stream:_profileStream,builder:(context,snapshot){
               final data=snapshot.data?.data()??{};
@@ -167,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
               final displayUrl=url.replaceFirst(RegExp(r'^https?://'),'');
               return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                 Text(name.isEmpty?_greeting:'$_greeting, $name',style:AppTheme.meta(context,weight:FontWeight.w500)),
-                SizedBox(height:gap*.5),Text('Your portfolio',style:AppTheme.screenTitle(context)),
+                SizedBox(height:gap*.5),Text('Portfolio overview',style:AppTheme.sectionTitle(context)),
                 SizedBox(height:gap),SignalPortfolioPanel(name:name.isEmpty?'Your portfolio':name,url:displayUrl,onOpen:url.isEmpty?null:()=>_service.launchURL(url)),
               ]);
             }))),
@@ -180,30 +223,6 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(height:38,width:1,color:palette.borderColor),SizedBox(width:gap*.5),
               Expanded(child:SignalMetric(label:'Visits',icon:Icons.bar_chart_rounded,count:_visitsStream)),
             ])))),
-          SliverPadding(padding:EdgeInsets.fromLTRB(inset,gap,inset,0),sliver:SliverToBoxAdapter(
-            child:StreamBuilder<QuerySnapshot>(stream:_projectStream,builder:(context,snapshot){
-              final uid=FirebaseAuth.instance.currentUser?.uid;
-              final docs=(snapshot.data?.docs??[]).where((doc){
-                final data=doc.data() as Map<String,dynamic>;
-                return data['userId']!=null?data['userId']==uid:_service.isCurrentUserAdmin;
-              }).take(2).toList();
-              if(snapshot.connectionState==ConnectionState.waiting&&!snapshot.hasData)return const SizedBox.shrink();
-              if(snapshot.hasError)return AtomSurface(padding:EdgeInsets.all(palette.inset),child:Text('Projects unavailable. Open Projects to retry.',style:AppTheme.meta(context)),onTap:()=>_open(const ProjectsScreen(showTabBar:true)));
-              return AtomSurface(padding:EdgeInsets.all(palette.rowGap*1.5),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-                Padding(padding:EdgeInsets.symmetric(horizontal:palette.rowGap*.5),child:AtomSectionHeading(title:'Recent projects',detail:'View all',onTap:()=>_open(const ProjectsScreen(showTabBar:true),tutorialStep:'projects'))),
-                if(docs.isEmpty)Padding(padding:EdgeInsets.all(palette.rowGap),child:Text('Add your first portfolio project.',style:AppTheme.meta(context))),
-                for(final doc in docs)...[
-                  SizedBox(height:palette.rowGap*.75),
-                  Builder(builder:(context){
-                    final d=doc.data() as Map<String,dynamic>;
-                    final title=(d['title']??'Untitled').toString();
-                    return AtomProjectRow(title:title,subtitle:(d['category']??'Project').toString(),imageUrl:(d['imageUrl']??'').toString(),
-                      hasLiveLink:(d['liveLink']??'').toString().trim().isNotEmpty,
-                      onTap:()=>_open(ProjectEditorScreen(docId:doc.id,initialData:d)),onLongPress:()=>_open(const ProjectsScreen(showTabBar:true)));
-                  }),
-                ]
-              ]));
-            }))),
           SliverPadding(padding:EdgeInsets.fromLTRB(inset,gap,inset,gap),sliver:SliverToBoxAdapter(
             child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               const AtomSectionHeading(title:'Workspace'),
