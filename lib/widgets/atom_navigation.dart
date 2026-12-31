@@ -19,8 +19,8 @@ class AtomNavigation extends StatelessWidget {
         final h=n.px('navHeightPx');
         final gap=n.px('navGapPx');
         final available=math.max(0.0,c.maxWidth-gap*3);
-        final d=math.min(math.min(n.px('navButtonDiameterPx'),h),available/4);
-        if(d<36||n.navStyle=='bar'||MediaQuery.textScalerOf(context).scale(1)>1.35){
+        final d=math.min(math.min(math.max(44.0,n.px('navButtonDiameterPx')),h),available/4);
+        if(d<44||n.navStyle=='bar'||MediaQuery.textScalerOf(context).scale(1)>1.35){
           return NavigationBar(key:const ValueKey('atom-nav-bar'),height:math.max(64.0,h),
             animationDuration:duration,selectedIndex:selectedIndex,
             onDestinationSelected:onSelected,backgroundColor:p.surfaceColor,

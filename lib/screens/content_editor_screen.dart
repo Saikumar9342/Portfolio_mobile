@@ -414,7 +414,7 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
               content: Text('Failed to save changes: $e',
                   style: AppTheme.body(context, color: AppTheme.of(context).textSecondary)),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20)),
+                  borderRadius: BorderRadius.circular(AppTheme.of(context).radius)),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
@@ -556,7 +556,7 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
             : FloatingActionButton.extended(
                 onPressed: _save,
                 label: Text("Save Changes",
-                    style: AppTheme.display(context, fontWeight: FontWeight.bold)),
+                    style: AppTheme.display(context, fontWeight: FontWeight.bold,color:AppTheme.of(context).primaryForeground)),
                 icon: const Icon(Icons.save),
                 backgroundColor: AppTheme.of(context).primaryColor,
               ),
@@ -667,7 +667,7 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
             width: double.infinity,
             decoration: BoxDecoration(
               color: AppTheme.of(context).surfaceColor,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
               border: Border.all(color: AppTheme.of(context).borderColor),
               image: !_isUploadingImage && field.controller.text.isNotEmpty
                   ? DecorationImage(
@@ -710,7 +710,7 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppTheme.of(context).primaryColor.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
                 border: Border.all(
                     color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2)),
               ),
@@ -835,7 +835,7 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius)),
                   ),
                 ),
               );
@@ -874,7 +874,7 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
                 color: AppTheme.of(context).inputFillColor,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
                 border: Border.all(color: AppTheme.of(context).borderColor)),
             child: ListTile(
               title: Text(title,
@@ -942,8 +942,8 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppTheme.of(context).surfaceColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.of(context).radius)),
       ),
       builder: (ctx) {
         return Padding(
@@ -1381,7 +1381,7 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                     color: isSelected
                         ? AppTheme.of(context).primaryColor
                         : AppTheme.of(context).inputFillColor,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
                     border: Border.all(
                       color:
                           isSelected ? AppTheme.of(context).primaryColor : AppTheme.of(context).borderColor,

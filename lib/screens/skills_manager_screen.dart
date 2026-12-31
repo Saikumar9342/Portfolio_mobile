@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/studio_route.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_theme.dart';
@@ -143,7 +144,7 @@ class SkillsManagerScreen extends StatelessWidget {
       child: GradientCard(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(
+          studioRoute(context,
             builder: (_) => SkillDetailScreen(
                 sectionId: section.id,
                 sectionTitleKey: section.titleKey,
@@ -157,7 +158,7 @@ class SkillsManagerScreen extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
               ),
               child: Icon(Icons.code, color: AppTheme.of(context).primaryColor),
             ),

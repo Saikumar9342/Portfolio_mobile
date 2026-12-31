@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:atom_admin/screens/onboarding_screen.dart';
 import 'package:atom_admin/theme/app_theme.dart';
+import 'package:atom_admin/studio_ui/studio_design_config.dart';
 
 void main() {
   testWidgets('Onboarding screen smoke test', (WidgetTester tester) async {
@@ -9,7 +10,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.darkTheme,
+        theme: AppTheme.fromStudio(const StudioDesignSettings.defaults()),
         home: const OnboardingScreen(),
       ),
     );

@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
+import '../widgets/studio_route.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/firestore_service.dart';
 import '../services/cloudinary_service.dart';
 import '../theme/app_theme.dart';
-import '../studio_ui/studio_ui_host.dart';
-import '../studio_ui/studio_ui_theme.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/primary_button.dart';
-import '../widgets/gradient_card.dart';
 import '../widgets/action_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/tutorial_overlay.dart';
@@ -194,7 +192,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                         if (context.mounted) {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
+                            studioRoute(context,
                                 builder: (_) => ProjectEditorScreen(
                                     languageCode: widget.languageCode)),
                           );
@@ -203,7 +201,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                     } else {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
+                        studioRoute(context,
                             builder: (_) => ProjectEditorScreen(
                                 languageCode: widget.languageCode)),
                       );
@@ -304,7 +302,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         return Padding(padding:EdgeInsets.only(bottom:p.rowGap),child:_ProjectCard(
           docId:doc.id,data:data,isSelected:selected,selectionMode:_isSelectionMode,
           onTap:(){if(_isSelectionMode){_toggleSelection(doc.id);}else{
-            Navigator.push(context,MaterialPageRoute(builder:(_)=>ProjectEditorScreen(
+            Navigator.push(context,studioRoute(context,builder:(_)=>ProjectEditorScreen(
               docId:doc.id,initialData:data,languageCode:widget.languageCode)));}},
           onLongPress:()=>_enterSelectionMode(doc.id),onDelete:()=>_confirmDelete(context,doc.id)));
       },childCount:entries.length)));
@@ -511,7 +509,7 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
               content: Text('Could not save project: $e',
                   style: AppTheme.body(context, color: AppTheme.of(context).textSecondary)),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20)),
+                  borderRadius: BorderRadius.circular(AppTheme.of(context).radius)),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
@@ -587,14 +585,14 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: AppTheme.of(context).inputFillColor,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
                       border: Border.all(color: AppTheme.of(context).borderColor),
                     ),
                     child: Column(
                       children: [
                         if (_imageUrlController.text.isNotEmpty)
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
                             child: Image.network(
                               _imageUrlController.text,
                               height: 176,
@@ -633,7 +631,7 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
                       width: double.infinity,
                       decoration: BoxDecoration(
                           color: AppTheme.of(context).inputFillColor,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
                           border: Border.all(color: AppTheme.of(context).borderColor),
                           image: !_isUploadingImage &&
                                   _imageUrlController.text.isNotEmpty

@@ -15,7 +15,7 @@ const nativeGeometryBounds = <String,(int,int)>{
   'navOutlinePx':(1,6),'navBridgePx':(0,24),'navGapPx':(0,12),
   'contentInsetPx':(2,32),'sectionGapPx':(2,32),'rowGapPx':(2,32),
 };
-const studioNativeMaxLength=65536;
+const studioNativeMaxLength=16384;
 bool _exact(dynamic v,Set<String> keys)=>v is Map<String,dynamic> &&
     v.length==keys.length && keys.every(v.containsKey);
 
@@ -44,7 +44,7 @@ class StudioNativeSettings {
        date==null||date.toUtc().toIso8601String()!=(stamp.contains('.')?stamp:stamp.replaceFirst('Z','.000Z'))||
        date.isAfter((now??DateTime.now()).toUtc().add(const Duration(minutes:5))))throw const FormatException('Invalid publication timestamp');
     final products=doc['products'] as Map<String,dynamic>;
-    if(products.isEmpty||products.length>64)throw const FormatException('Invalid native products');
+    if(!_exact(products,{'atom'}))throw const FormatException('Invalid native products');
     final atom=products['atom'];
     if(!_exact(atom,{'geometry','navStyle','cardShape','thumbShape','motionDurationMs'})||
        !_exact(atom['geometry'],nativeGeometryBounds.keys.toSet())||

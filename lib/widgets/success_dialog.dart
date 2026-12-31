@@ -36,7 +36,7 @@ class SuccessDialog extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: AppTheme.of(context).surfaceColor,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
           border:
               Border.all(color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2)),
           boxShadow: [
@@ -54,7 +54,7 @@ class SuccessDialog extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
               ),
               child: Icon(
                 Icons.check_circle_outline,
@@ -89,17 +89,17 @@ class SuccessDialog extends StatelessWidget {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.of(context).primaryColor,
-                  foregroundColor: AppTheme.of(context).textPrimary,
+                  foregroundColor: AppTheme.of(context).primaryForeground,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius),
                   ),
                   elevation: 0,
                 ),
                 child: Text(
                   "CONTINUE",
                   style: AppTheme.display(context, fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
+                    letterSpacing: 1.2,color:AppTheme.of(context).primaryForeground,
                   ),
                 ),
               ),

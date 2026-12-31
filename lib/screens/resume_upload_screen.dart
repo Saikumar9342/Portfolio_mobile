@@ -405,7 +405,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
         color: AppTheme.of(context).surfaceColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
         border: Border.all(color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2)),
       ),
       child: Column(
@@ -418,7 +418,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: AppTheme.of(context).primaryColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
                 ),
                 child: Icon(step.icon, color: AppTheme.of(context).primaryColor, size: 22),
               ),
@@ -456,10 +456,10 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
 
           // Animated progress bar
           ClipRRect(
-            borderRadius: BorderRadius.circular(100),
+            borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: _progress),
-              duration: const Duration(milliseconds: 700),
+              duration: AppTheme.of(context).motion(context),
               curve: Curves.easeInOut,
               builder: (context, value, _) {
                 return LinearProgressIndicator(
@@ -485,11 +485,11 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                 child: Column(
                   children: [
                     AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
+                      duration: AppTheme.of(context).motion(context),
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
-                        shape: BoxShape.circle,
+                        borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
                         color: done
                             ? AppTheme.of(context).primaryColor
                             : active
@@ -542,7 +542,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: AppTheme.of(context).textPrimary.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
             ),
             child: Row(
               children: [
@@ -582,13 +582,13 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
           height: 150,
           decoration: BoxDecoration(
             color: AppTheme.of(context).surfaceColor,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
             border: Border.all(color: AppTheme.of(context).borderColor),
           ),
           child: InkWell(
             key: _uploadAreaKey,
             onTap: _pickResume,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
             child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -736,7 +736,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppTheme.of(context).inputFillColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
         border: Border.all(color: AppTheme.of(context).borderColor),
       ),
       child: Column(

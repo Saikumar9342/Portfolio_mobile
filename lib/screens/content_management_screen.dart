@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/studio_route.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
 import 'content_editor_screen.dart';
@@ -91,7 +92,7 @@ class ContentManagementScreen extends StatelessWidget {
                                   Icons.code_rounded,
                                   () => Navigator.push(
                                       context,
-                                      MaterialPageRoute(
+                                      studioRoute(context,
                                           builder: (_) =>
                                               const SkillsManagerScreen())),
                                 ),
@@ -111,7 +112,7 @@ class ContentManagementScreen extends StatelessWidget {
                                     if (!allowed || !context.mounted) return;
                                     Navigator.push(
                                       context,
-                                      MaterialPageRoute(
+                                      studioRoute(context,
                                         builder: (_) =>
                                             const LanguageListScreen(),
                                       ),
@@ -214,7 +215,7 @@ class ContentManagementScreen extends StatelessWidget {
   void _navToEditor(BuildContext context, String title, String docId) {
     Navigator.push(
       context,
-      MaterialPageRoute(
+      studioRoute(context,
         builder: (_) => ContentEditorScreen(docId: docId, title: title),
       ),
     );

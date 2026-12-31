@@ -167,7 +167,7 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: AppTheme.of(context).inputFillColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
         border: Border.all(color: AppTheme.of(context).borderColor),
       ),
       child: ListTile(
@@ -177,7 +177,7 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
                 ),
                 child: Icon(_getIconData(iconName as String),
                     color: AppTheme.of(context).primaryColor, size: 20),
@@ -275,8 +275,8 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppTheme.of(context).surfaceColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.of(context).radius)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) {
@@ -370,7 +370,7 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
                                     color: isSelected
                                         ? AppTheme.of(context).primaryColor
                                         : AppTheme.of(context).inputFillColor,
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
                                     border: Border.all(
                                         color: isSelected
                                             ? AppTheme.of(context).primaryColor

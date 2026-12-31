@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/studio_route.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/language.dart';
 import '../services/firestore_service.dart';
@@ -117,7 +118,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                     IconButton(
                       icon: Icon(Icons.sync_rounded,
                           color: canUsePremium
-                              ? Colors.blueAccent
+                              ? AppTheme.of(context).primaryColor
                               : AppTheme.of(context).textSecondary),
                       tooltip: "Sync global languages",
                       onPressed: () async {
@@ -161,7 +162,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                       color: AppTheme.of(context).surfaceColor,
                       margin: const EdgeInsets.only(bottom: 12),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
+                          borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius)),
                       child: ListTile(
                         leading: Text(lang.flag ?? '🌐',
                             style: const TextStyle(fontSize: 24)),
@@ -229,7 +230,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
         border: Border.all(color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2)),
       ),
       child: Column(
@@ -240,7 +241,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
                 ),
                 child: Icon(Icons.workspace_premium_rounded,
                     color: AppTheme.of(context).primaryColor, size: 24),
@@ -275,7 +276,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                 backgroundColor: AppTheme.of(context).primaryColor,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius)),
               ),
               child: const Text("UPGRADE TO PREMIUM",
                   style: TextStyle(
@@ -522,7 +523,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
           padding: const EdgeInsets.all(28),
           decoration: BoxDecoration(
             color: AppTheme.of(context).surfaceColor.withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(32),
+            borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
             border:
                 Border.all(color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2)),
           ),
@@ -591,7 +592,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                         ),
                         const SizedBox(height: 12),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
                           child: LinearProgressIndicator(
                             value: progress.fraction,
                             minHeight: 8,
@@ -715,7 +716,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                     height: 4,
                     decoration: BoxDecoration(
                         color: AppTheme.of(context).textSecondary,
-                        borderRadius: BorderRadius.circular(2)),
+                        borderRadius: BorderRadius.circular(AppTheme.of(context).rowGap/4)),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -726,7 +727,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                 const SizedBox(height: 20),
                 ListTile(
                   leading:
-                      const Icon(Icons.edit_note, color: Colors.blueAccent),
+                      Icon(Icons.edit_note, color: AppTheme.of(context).primaryColor),
                   title: Text("Edit Language Details",
                       style: TextStyle(color: AppTheme.of(context).textPrimary)),
                   subtitle: Text("Name & Flag",
@@ -755,7 +756,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                     Navigator.pop(context);
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      studioRoute(context,
                         builder: (_) => ProjectsScreen(languageCode: lang.code),
                       ),
                     );
@@ -769,7 +770,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                     Navigator.pop(context);
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      studioRoute(context,
                         builder: (_) =>
                             SkillsManagerScreen(languageCode: lang.code),
                       ),
@@ -796,7 +797,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
         Navigator.pop(context); // Close sheet
         Navigator.push(
           context,
-          MaterialPageRoute(
+          studioRoute(context,
             builder: (_) => ContentEditorScreen(
                 docId: docId,
                 title: "$title (${langCode.toUpperCase()})",
@@ -813,7 +814,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppTheme.of(context).surfaceColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.of(context).radius)),
         title: Row(
           children: [
             Icon(
@@ -841,6 +842,3 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
     );
   }
 }
-
-
-

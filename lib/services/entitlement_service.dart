@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../widgets/studio_route.dart';
 import '../screens/payment_screen.dart';
 import 'firestore_service.dart';
 
@@ -104,7 +105,7 @@ class EntitlementService {
     if (!context.mounted) return false;
     await Navigator.push(
       context,
-      MaterialPageRoute(
+      studioRoute(context,
         builder: (_) => PaymentScreen(featureName: featureName),
       ),
     );

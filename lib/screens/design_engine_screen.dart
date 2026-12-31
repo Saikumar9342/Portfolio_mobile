@@ -66,7 +66,7 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text("Design settings saved successfully.",
-              style: AppTheme.body(context, color: AppTheme.of(context).textPrimary)),
+              style: AppTheme.body(context, color: AppTheme.of(context).primaryForeground)),
           backgroundColor: AppTheme.of(context).primaryColor,
           behavior: SnackBarBehavior.floating,
         ));
@@ -201,7 +201,7 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
                             margin: const EdgeInsets.only(bottom: 8),
                             decoration: BoxDecoration(
                               color: AppTheme.of(context).textPrimary.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
                               border: Border.all(
                                   color: AppTheme.of(context).textPrimary.withValues(alpha: 0.1)),
                             ),
@@ -249,7 +249,7 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
           color: isSelected
               ? AppTheme.of(context).primaryColor.withValues(alpha: 0.1)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
           border: Border.all(
             color: isSelected
                 ? AppTheme.of(context).primaryColor.withValues(alpha: 0.5)

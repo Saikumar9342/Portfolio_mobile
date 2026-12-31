@@ -4,17 +4,21 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:atom_admin/studio_ui/studio_native_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
-import '../lib/studio_ui/studio_native_config.dart';
-import '../lib/studio_ui/studio_design_config.dart';
-import '../lib/studio_ui/studio_ui_host.dart';
-import '../lib/theme/app_theme.dart';
-import '../lib/widgets/atom_project_row.dart';
-import '../lib/widgets/atom_navigation.dart';
-import '../lib/widgets/atom_surface.dart';
-import '../lib/widgets/primary_button.dart';
+import 'package:atom_admin/studio_ui/studio_native_config.dart';
+import 'package:atom_admin/studio_ui/studio_design_config.dart';
+import 'package:atom_admin/studio_ui/studio_ui_host.dart';
+import 'package:atom_admin/theme/app_theme.dart';
+import 'package:atom_admin/widgets/atom_project_row.dart';
+import 'package:atom_admin/widgets/atom_navigation.dart';
+import 'package:atom_admin/widgets/atom_surface.dart';
+import 'package:atom_admin/widgets/primary_button.dart';
 
-final raw=File('test/fixtures/native_atom_profile.json').readAsStringSync();
+final sharedFixture=jsonDecode(File('test/fixtures/native_atom_profile.json').readAsStringSync()) as Map<String,dynamic>;
+final raw=jsonEncode(sharedFixture['defaults']);
+final alternate=jsonEncode(sharedFixture['alternate']);
 Map<String,dynamic> mutated({String style='connected',String shape='squircle',int duration=0}){
  final doc=jsonDecode(raw) as Map<String,dynamic>;
  final atom=doc['products']['atom'];
@@ -48,6 +52,34 @@ void main(){
   expect(()=>StudioNativeSettings.parse(jsonEncode(bad)),throwsFormatException);
   final date=mutated();date['publishedAt']='2026-02-31T00:00:00.000Z';
   expect(()=>StudioNativeSettings.parse(jsonEncode(date)),throwsFormatException);
+ });
+ test('native cache survives restoration and rejects rollback and invalid data',()async{
+  SharedPreferences.setMockInitialValues({});
+  await StudioNativeCache.save(alternate);
+  expect((await StudioNativeCache.load())?.revision,2);
+  await StudioNativeCache.save(raw);
+  await StudioNativeCache.save('invalid');
+  expect((await StudioNativeCache.load())?.revision,2);
+  expect((await StudioNativeCache.load())?.cardShape,'squircle');
+ });
+ testWidgets('exact Studio alternate fixture maps to actual native controls',(tester)async{
+  tester.view.physicalSize=const Size(390,844);tester.view.devicePixelRatio=1;
+  addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(host(alternate,Scaffold(
+    body:Column(children:[AtomSurface(child:const Text('Group')),
+      AtomProjectRow(title:'Example',subtitle:'Portfolio',imageUrl:'',hasLiveLink:true,onTap:(){},onLongPress:(){}),
+      const TextField(),PrimaryButton(text:'Save',onPressed:(){}),
+    ]),bottomNavigationBar:AtomNavigation(selectedIndex:1,onSelected:(_){}))));
+  await tester.pumpAndSettle();
+  final material=tester.widget<Material>(find.byKey(const ValueKey('atom-surface-material')).first);
+  expect((material.shape as ContinuousRectangleBorder).borderRadius,BorderRadius.circular(32));
+  expect(tester.widget<ClipRRect>(find.byKey(const ValueKey('atom-project-thumb'))).borderRadius,BorderRadius.circular(32));
+  expect(find.byKey(const ValueKey('atom-nav-pill-1')),findsOneWidget);
+  expect(tester.getSize(find.byKey(const ValueKey('atom-nav-item-1'))).width,130);
+  final context=tester.element(find.text('Group'));
+  expect(AppTheme.of(context).motion(context),const Duration(milliseconds:140));
+  expect(AppTheme.of(context).inset,20);
+  expect(tester.takeException(),isNull);await tester.pumpWidget(const SizedBox.shrink());
  });
  testWidgets('published geometry drives actual card, thumbnail, dock, inset, motion and form', (tester)async{
   tester.view.physicalSize=const Size(390,844);tester.view.devicePixelRatio=1;

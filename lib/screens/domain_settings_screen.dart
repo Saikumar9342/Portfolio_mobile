@@ -339,7 +339,7 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppTheme.of(context).inputFillColor,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
                   border: Border.all(color: AppTheme.of(context).borderColor),
                 ),
                 child: Column(
@@ -433,7 +433,7 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
                       color: AppTheme.of(context).errorColor.withValues(alpha: 0.5)),
                   minimumSize: const Size.fromHeight(54),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius),
                   ),
                 ),
               ),
@@ -465,7 +465,7 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.of(context).inputFillColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
         border: Border.all(color: AppTheme.of(context).borderColor),
       ),
       child: Column(
@@ -513,7 +513,7 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
                   label: const Text("OPEN"),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.of(context).primaryColor,
-                    foregroundColor: AppTheme.of(context).textPrimary,
+                    foregroundColor: AppTheme.of(context).primaryForeground,
                   ),
                 ),
               ),
@@ -529,7 +529,7 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: AppTheme.of(context).primaryColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
         border: Border.all(color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1)),
       ),
       child: Text(

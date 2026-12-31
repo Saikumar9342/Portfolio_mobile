@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'studio_route.dart';
 import '../screens/projects_screen.dart';
 import '../screens/content_management_screen.dart';
 import '../screens/profile_screen.dart';
@@ -16,6 +17,6 @@ class AtomSectionNavigation extends StatelessWidget {
      2=>const ContentManagementScreen(showTabBar:true),
      _=>const ProfileScreen(showTabBar:true),
    };
-   Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>page));
+   Navigator.pushReplacement(context,studioRoute(context,builder:(_)=>page));
  });
 }

@@ -75,7 +75,7 @@ class ActionDialog extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: AppTheme.of(context).surfaceColor,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
           border: Border.all(color: primaryColor.withValues(alpha: 0.2)),
           boxShadow: [
             BoxShadow(
@@ -92,7 +92,7 @@ class ActionDialog extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: primaryColor.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
               ),
               child: Icon(
                 icon,

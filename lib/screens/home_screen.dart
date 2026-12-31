@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/studio_route.dart';
 import '../theme/app_theme.dart';
 import '../studio_ui/studio_ui_host.dart';
 import 'projects_screen.dart';
@@ -123,10 +124,10 @@ class _HomeScreenState extends State<HomeScreen> {
     if(_showTutorial&&tutorialStep!=null){
       _tutorialKey.currentState?.completeStep(tutorialStep);
       Future.delayed(const Duration(milliseconds:500),(){
-        if(mounted)Navigator.push(context,MaterialPageRoute(builder:(_)=>page));
+        if(mounted)Navigator.push(context,studioRoute(context,builder:(_)=>page));
       });
     }else{
-      Navigator.push(context,MaterialPageRoute(builder:(_)=>page));
+      Navigator.push(context,studioRoute(context,builder:(_)=>page));
     }
   }
 

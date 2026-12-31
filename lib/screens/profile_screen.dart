@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/studio_route.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -263,7 +264,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             width: 24,
                             height: 24,
                             child: CircularProgressIndicator(
-                              color: AppTheme.of(context).textPrimary,
+                              color: AppTheme.of(context).primaryForeground,
                               strokeWidth: 2,
                             ),
                           )
@@ -271,7 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             "SAVE CHANGES",
                             style: AppTheme.display(context, fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.of(context).textPrimary,
+                              color: AppTheme.of(context).primaryForeground,
                               letterSpacing: 1,
                             ),
                           ),
@@ -287,7 +288,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: AppTheme.of(context).primaryColor,
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    studioRoute(context,
                         builder: (_) => const DomainSettingsScreen()),
                   ),
                 ),
@@ -299,7 +300,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: AppTheme.of(context).primaryColor,
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    studioRoute(context,
                       builder: (_) => const PaymentScreen(
                         featureName: "Premium Features",
                       ),
@@ -373,7 +374,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: AppTheme.of(context).inputFillColor,
-        borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius),
+        borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
         border: Border.all(
           color: isEditing ? AppTheme.of(context).primaryColor : AppTheme.of(context).borderColor,
         ),
@@ -449,7 +450,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
                 ),
                 child: Icon(icon, color: color),
               ),

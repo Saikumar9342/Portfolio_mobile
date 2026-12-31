@@ -6,6 +6,7 @@ import 'studio_ui_config.dart';
 import 'studio_brand_config.dart';
 import 'studio_design_config.dart';
 import 'studio_native_config.dart';
+import 'studio_native_cache.dart';
 import 'studio_ui_transport_stub.dart'
     if (dart.library.io) 'studio_ui_transport_io.dart';
 
@@ -60,7 +61,15 @@ class _StudioUiHostState extends State<StudioUiHost>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if(_useNativeCache)unawaited(_restoreNativeCache());
     _start();
+  }
+
+  bool get _useNativeCache=>widget.product=='atom'&&widget.nativeLoader==null&&
+    const bool.fromEnvironment('ANITHIX_NATIVE_UI_ENABLED');
+  Future<void> _restoreNativeCache() async {
+    final last=await StudioNativeCache.load();
+    if(mounted&&last!=null&&last.revision>_native.revision)setState(()=>_native=last);
   }
 
   void _start() {
@@ -122,6 +131,7 @@ class _StudioUiHostState extends State<StudioUiHost>
       final next=StudioNativeSettings.parse(raw);
       if(next.revision<=_native.revision)return;
       setState(()=>_native=next);
+      if(_useNativeCache)await StudioNativeCache.save(raw);
     } catch (_) { /* retain last validated native revision */ }
   }
 

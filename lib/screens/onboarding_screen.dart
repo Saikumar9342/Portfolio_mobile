@@ -57,7 +57,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               width: 300,
               height: 300,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
                 color: AppTheme.of(context).primaryColor.withValues(alpha: 0.05),
               ),
             ),
@@ -94,7 +94,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             Container(
                               padding: const EdgeInsets.all(32),
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
+                                borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
                                 color: AppTheme.of(context).primaryColor
                                     .withValues(alpha: 0.05),
                                 border: Border.all(
@@ -146,7 +146,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         children: List.generate(
                           _items.length,
                           (index) => AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
+                            duration: AppTheme.of(context).motion(context),
                             margin: const EdgeInsets.only(right: 8),
                             height: 6,
                             width: _currentPage == index ? 24 : 6,
@@ -155,7 +155,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ? AppTheme.of(context).primaryColor
                                   : AppTheme.of(context).textSecondary
                                       .withValues(alpha: 0.3),
-                              borderRadius: BorderRadius.circular(3),
+                              borderRadius: BorderRadius.circular(AppTheme.of(context).rowGap/4),
                             ),
                           ),
                         ),
@@ -168,7 +168,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             _completeOnboarding();
                           } else {
                             _pageController.nextPage(
-                              duration: const Duration(milliseconds: 500),
+                              duration: AppTheme.of(context).motion(context),
                               curve: Curves.easeInOutBack,
                             );
                           }
@@ -178,14 +178,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 32, vertical: 20),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius),
                           ),
                         ),
                         child: Text(
                           _currentPage == _items.length - 1
                               ? "GET STARTED"
                               : "NEXT",
-                          style: AppTheme.display(context, fontWeight: FontWeight.w900,
+                          style: AppTheme.display(context, fontWeight: FontWeight.w900,color:AppTheme.of(context).primaryForeground,
                             letterSpacing: 1,
                           ),
                         ),

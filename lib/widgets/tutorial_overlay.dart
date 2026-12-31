@@ -134,15 +134,26 @@ class TutorialOverlayState extends State<TutorialOverlay>
     super.initState();
     _initSteps();
     _loadProgress();
-    _fadeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 400),
-    )..forward();
+    _fadeController = AnimationController(vsync: this);
+    _pulseController = AnimationController(vsync: this);
+  }
 
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat(reverse: true);
+  Duration? _lastMotion;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final duration=AppTheme.of(context).motion(context);
+    if(duration==_lastMotion)return;
+    _lastMotion=duration;
+    _fadeController.duration=duration;
+    _fadeController.forward(from:0);
+    _pulseController.stop();
+    if(duration==Duration.zero){
+      _pulseController.value=.5;
+    }else{
+      _pulseController.duration=duration*4;
+      _pulseController.repeat(reverse:true);
+    }
   }
 
   @override
@@ -246,7 +257,7 @@ class TutorialOverlayState extends State<TutorialOverlay>
                   width: rect.width + 8,
                   height: rect.height + 8,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
                     border: Border.all(
                       color: AppTheme.of(context).primaryColor,
                       width: 2,
@@ -292,7 +303,7 @@ class TutorialOverlayState extends State<TutorialOverlay>
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 color: AppTheme.of(context).surfaceColor,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
                 border: Border.all(
                   color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2),
                 ),
@@ -337,7 +348,7 @@ class TutorialOverlayState extends State<TutorialOverlay>
                           vertical: 12, horizontal: 16),
                       decoration: BoxDecoration(
                         color: AppTheme.of(context).successColor.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
                         border: Border.all(
                             color:
                                 AppTheme.of(context).successColor.withValues(alpha: 0.3)),
@@ -391,14 +402,14 @@ class TutorialOverlayState extends State<TutorialOverlay>
                                 backgroundColor: AppTheme.of(context).primaryColor,
                                 minimumSize: const Size(100, 44),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(AppTheme.of(context).buttonRadius),
                                 ),
                               ),
                               child: Text(
                                 _currentStep == _steps.length - 1
                                     ? "GOT IT"
                                     : "NEXT",
-                                style: AppTheme.display(context, fontWeight: FontWeight.bold,
+                                style: AppTheme.display(context, fontWeight: FontWeight.bold,color:AppTheme.of(context).primaryForeground,
                                   fontSize: 14,
                                 ),
                               ),

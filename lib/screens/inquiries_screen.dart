@@ -63,7 +63,7 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
                   padding: const EdgeInsets.only(right: 20),
                   decoration: BoxDecoration(
                     color: Colors.red.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
                     border:
                         Border.all(color: Colors.red.withValues(alpha: 0.2)),
                   ),
@@ -98,7 +98,7 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: AppTheme.of(context).primaryColor.withValues(alpha: 0.05),
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(AppTheme.of(context).iconRadius),
             ),
             child: Icon(Icons.inbox_rounded,
                 size: 48, color: AppTheme.of(context).primaryColor.withValues(alpha: 0.5)),
@@ -132,7 +132,7 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
       builder: (context) => AlertDialog(
         backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
           side: BorderSide(color: AppTheme.of(context).borderColor),
         ),
         title: Text(
@@ -232,7 +232,7 @@ class _InquiryCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 20),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -249,7 +249,7 @@ class _InquiryCard extends StatelessWidget {
           ),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppTheme.of(context).radius),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -266,7 +266,7 @@ class _InquiryCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppTheme.of(context).primaryColor,
                           borderRadius: BorderRadius.horizontal(
-                              right: Radius.circular(4)),
+                              right: Radius.circular(AppTheme.of(context).rowGap/2)),
                         ),
                       ),
                     ),
@@ -307,7 +307,7 @@ class _InquiryCard extends StatelessWidget {
                                     horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: AppTheme.of(context).primaryColor,
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
                                 ),
                                 child: Text(
                                   "NEW",
@@ -378,7 +378,7 @@ class _InquiryCard extends StatelessWidget {
         height: MediaQuery.of(context).size.height * 0.75,
         decoration: BoxDecoration(
           color: AppTheme.of(context).scaffoldBackgroundColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.of(context).radius)),
           border: Border(top: BorderSide(color: AppTheme.of(context).borderColor, width: 0.5)),
         ),
         padding: const EdgeInsets.all(24),
@@ -391,21 +391,19 @@ class _InquiryCard extends StatelessWidget {
                 height: 4,
                 decoration: BoxDecoration(
                   color: AppTheme.of(context).textSecondary,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(AppTheme.of(context).rowGap/4),
                 ),
               ),
             ),
             const SizedBox(height: 32),
             Row(
               children: [
-                CircleAvatar(
-                  backgroundColor: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
-                  child: Text(
-                    inquiry.name[0].toUpperCase(),
-                    style: AppTheme.display(context, color: AppTheme.of(context).primaryColor,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ),
+                Container(width:44,height:44,alignment:Alignment.center,
+                  decoration:BoxDecoration(color:AppTheme.of(context).accentColor,
+                    borderRadius:BorderRadius.circular(AppTheme.of(context).iconRadius)),
+                  child:Text(inquiry.name.isEmpty?'?':inquiry.name[0].toUpperCase(),
+                    style:AppTheme.display(context,color:AppTheme.of(context).accentForeground,fontWeight:FontWeight.bold))),
+
                 const SizedBox(width: 16),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -468,7 +466,7 @@ class _InquiryCard extends StatelessWidget {
                 Container(
                   decoration: BoxDecoration(
                     color: Colors.red.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
                     border:
                         Border.all(color: Colors.red.withValues(alpha: 0.2)),
                   ),

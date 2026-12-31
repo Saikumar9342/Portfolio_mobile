@@ -217,7 +217,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppTheme.of(context).inputFillColor,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
                   border: Border.all(color: AppTheme.of(context).borderColor),
                 ),
                 child: Text(
@@ -294,7 +294,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.of(context).inputFillColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
         border: Border.all(
           color: AppTheme.of(context).primaryColor.withValues(alpha: 0.35),
         ),
@@ -341,7 +341,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.of(context).inputFillColor,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.of(context).fieldRadius),
         border: Border.all(color: AppTheme.of(context).borderColor),
       ),
       child: Column(
@@ -364,7 +364,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: AppTheme.of(context).primaryColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppTheme.of(context).nestedRadius),
                   ),
                   child: Text(
                     badge,
