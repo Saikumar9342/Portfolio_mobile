@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 20
       - name: Verify isolated full preview
         run: |
           git merge-base --is-ancestor b62ebb6ae371060013bf71979220a9213c87d12d HEAD
