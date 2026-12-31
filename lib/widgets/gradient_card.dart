@@ -20,27 +20,19 @@ class GradientCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = StudioUiHost.of(context);
-    final radius = settings.radius(24);
+    final radius = settings.radius(AppTheme.of(context).radius);
     return Container(
-      margin: EdgeInsets.only(bottom: settings.spacing(16)),
-      decoration: studioUiCard(context: context, radius: 24,
+      margin: EdgeInsets.only(bottom: settings.spacing(AppTheme.of(context).space)),
+      decoration: studioUiCard(context: context, radius: radius,
         original: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppTheme.surfaceColor,
-            AppTheme.surfaceColor.withValues(alpha: 0.8),
-            const Color(0xFF252525),
-          ],
-        ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+        borderRadius: BorderRadius.circular(radius),
+        color: AppTheme.of(context).surfaceColor,
+        border: Border.all(color: AppTheme.of(context).borderColor),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: Colors.black.withValues(alpha: 0.035),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),),
@@ -51,7 +43,7 @@ class GradientCard extends StatelessWidget {
           onTap: onTap,
           onLongPress: onLongPress,
           child: Padding(
-            padding: padding ?? EdgeInsets.all(settings.spacing(24)),
+            padding: padding ?? EdgeInsets.all(settings.spacing(AppTheme.of(context).space)),
             child: child,
           ),
         ),

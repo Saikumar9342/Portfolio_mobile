@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 
 class SuccessDialog extends StatelessWidget {
@@ -36,13 +35,13 @@ class SuccessDialog extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: AppTheme.surfaceColor,
+          color: AppTheme.of(context).surfaceColor,
           borderRadius: BorderRadius.circular(28),
           border:
-              Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.2)),
+              Border.all(color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2)),
           boxShadow: [
             BoxShadow(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
+              color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
               blurRadius: 20,
               spreadRadius: 5,
             )
@@ -54,31 +53,29 @@ class SuccessDialog extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check_circle_outline,
-                color: AppTheme.primaryColor,
+                color: AppTheme.of(context).primaryColor,
                 size: 64,
               ),
             ),
             const SizedBox(height: 24),
             Text(
               title,
-              style: GoogleFonts.outfit(
-                fontSize: 24,
+              style: AppTheme.display(context, fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: AppTheme.of(context).textPrimary,
               ),
             ),
             const SizedBox(height: 12),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                fontSize: 16,
-                color: AppTheme.textSecondary,
+              style: AppTheme.body(context, fontSize: 16,
+                color: AppTheme.of(context).textSecondary,
                 height: 1.5,
               ),
             ),
@@ -91,8 +88,8 @@ class SuccessDialog extends StatelessWidget {
                   if (onConfirm != null) onConfirm!();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.primaryColor,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppTheme.of(context).primaryColor,
+                  foregroundColor: AppTheme.of(context).textPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -101,8 +98,7 @@ class SuccessDialog extends StatelessWidget {
                 ),
                 child: Text(
                   "CONTINUE",
-                  style: GoogleFonts.outfit(
-                    fontWeight: FontWeight.bold,
+                  style: AppTheme.display(context, fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
                   ),
                 ),

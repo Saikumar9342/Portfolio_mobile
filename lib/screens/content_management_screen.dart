@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
 import 'content_editor_screen.dart';
@@ -14,7 +13,7 @@ class ContentManagementScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final entitlementFuture = EntitlementService().getCurrentEntitlement();
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           // Animated Background (matching HomeScreen style)
@@ -26,15 +25,14 @@ class ContentManagementScreen extends StatelessWidget {
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 leading: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white),
+                  icon: Icon(Icons.arrow_back_ios_new_rounded,
+                      color: AppTheme.of(context).textPrimary),
                   onPressed: () => Navigator.pop(context),
                 ),
                 title: Text(
                   "Content Hub",
-                  style: GoogleFonts.outfit(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                  style: AppTheme.display(context, fontWeight: FontWeight.bold,
+                    color: AppTheme.of(context).textPrimary,
                   ),
                 ),
               ),
@@ -46,8 +44,7 @@ class ContentManagementScreen extends StatelessWidget {
                     children: [
                       Text(
                         "Manage every detail of your portfolio from one place.",
-                        style: GoogleFonts.inter(
-                          color: AppTheme.textSecondary,
+                        style: AppTheme.body(context, color: AppTheme.of(context).textSecondary,
                           fontSize: 14,
                         ),
                       ),
@@ -181,32 +178,30 @@ class ContentManagementScreen extends StatelessWidget {
           leading: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.1),
+              color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: AppTheme.primaryColor, size: 24),
+            child: Icon(icon, color: AppTheme.of(context).primaryColor, size: 24),
           ),
           title: Text(
             title,
-            style: GoogleFonts.outfit(
-              fontSize: 16,
+            style: AppTheme.display(context, fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppTheme.of(context).textPrimary,
             ),
           ),
           subtitle: Text(
             subtitle,
-            style: GoogleFonts.inter(
-              fontSize: 12,
-              color: AppTheme.textSecondary.withValues(alpha: 0.6),
+            style: AppTheme.body(context, fontSize: 12,
+              color: AppTheme.of(context).textSecondary.withValues(alpha: 0.6),
             ),
           ),
           trailing: Icon(Icons.chevron_right_rounded,
-              color: Colors.white.withValues(alpha: 0.2)),
+              color: AppTheme.of(context).textPrimary.withValues(alpha: 0.2)),
         ),
         if (!isLast)
           Divider(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: AppTheme.of(context).textPrimary.withValues(alpha: 0.05),
             height: 1,
             indent: 70,
             endIndent: 20,
@@ -240,7 +235,7 @@ class _BackgroundGlows extends StatelessWidget {
             height: 300,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppTheme.primaryColor.withValues(alpha: 0.05),
+              color: AppTheme.of(context).primaryColor.withValues(alpha: 0.05),
             ),
           ),
         ),

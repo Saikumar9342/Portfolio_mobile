@@ -7,9 +7,7 @@ import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
 import 'studio_ui/studio_ui_host.dart';
 import 'studio_ui/studio_ui_theme.dart';
-import 'studio_ui/studio_brand_theme.dart';
 import 'widgets/brand_logo.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'services/notification_service.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -67,11 +65,12 @@ class MyApp extends StatelessWidget {
       product: 'atom',
       builder: (context, ui) {
       final brand = StudioUiHost.brandOf(context);
+      final design = StudioUiHost.designOf(context);
       return MaterialApp(
       title: brand.displayName ?? 'Atom Portfolio',
       debugShowCheckedModeBanner: false,
-      theme: applyStudioUiTheme(applyStudioBrandTheme(AppTheme.darkTheme, brand), ui),
-      themeAnimationDuration: brand.motion == 'reduced' ? Duration.zero : const Duration(milliseconds: 200),
+      theme: applyStudioUiTheme(AppTheme.fromStudio(design,reduced:brand.motion=='reduced'), ui),
+      themeAnimationDuration: (brand.motion == 'reduced'||design.reduced) ? Duration.zero : const Duration(milliseconds: 200),
       home: const _AuthWrapper(),
       routes: {
         '/home': (context) => const HomeScreen(),
@@ -98,11 +97,8 @@ class _AuthWrapperState extends State<_AuthWrapper> {
   @override
   void initState() {
     super.initState();
-    _checkOnboarding();
-    Future.delayed(const Duration(seconds: 5), () {
-      if (mounted) {
-        setState(() => _showSplash = false);
-      }
+    Future.wait([_checkOnboarding().catchError((_) {}),Future<void>.delayed(const Duration(milliseconds:650))]).then((_) {
+      if (mounted) setState(()=>_showSplash=false);
     });
   }
 
@@ -118,8 +114,8 @@ class _AuthWrapperState extends State<_AuthWrapper> {
   @override
   Widget build(BuildContext context) {
     if (_showSplash) {
-      return const Scaffold(
-        backgroundColor: AppTheme.scaffoldBackgroundColor,
+      return Scaffold(
+        backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
         body: SplashScreen(),
       );
     }
@@ -128,10 +124,10 @@ class _AuthWrapperState extends State<_AuthWrapper> {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            backgroundColor: AppTheme.scaffoldBackgroundColor,
+          return Scaffold(
+            backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
             body: Center(
-              child: CircularProgressIndicator(color: AppTheme.primaryColor),
+              child: CircularProgressIndicator(color: AppTheme.of(context).primaryColor),
             ),
           );
         }
@@ -163,11 +159,11 @@ class _AuthWrapperState extends State<_AuthWrapper> {
               .get(),
           builder: (context, docSnapshot) {
             if (docSnapshot.connectionState == ConnectionState.waiting) {
-              return const Scaffold(
-                backgroundColor: AppTheme.scaffoldBackgroundColor,
+              return Scaffold(
+                backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
                 body: Center(
                   child:
-                      CircularProgressIndicator(color: AppTheme.primaryColor),
+                      CircularProgressIndicator(color: AppTheme.of(context).primaryColor),
                 ),
               );
             }
@@ -276,7 +272,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           Center(
@@ -325,7 +321,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     ],
                                     colors: [
                                       Colors.transparent,
-                                      Colors.white.withValues(alpha: 0.8),
+                                      AppTheme.of(context).textPrimary.withValues(alpha: 0.8),
                                       Colors.transparent,
                                     ],
                                   ).createShader(rect);
@@ -354,20 +350,18 @@ class _SplashScreenState extends State<SplashScreen>
                 children: [
                   Text(
                     "POWERED BY",
-                    style: GoogleFonts.outfit(
-                      fontSize: 10,
+                    style: AppTheme.display(context, fontSize: 10,
                       fontWeight: FontWeight.w900,
-                      color: Colors.white12,
+                      color: AppTheme.of(context).borderColor,
                       letterSpacing: 4,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     "ANTHRIX",
-                    style: GoogleFonts.outfit(
-                      fontSize: 14,
+                    style: AppTheme.display(context, fontSize: 14,
                       fontWeight: FontWeight.w900,
-                      color: Colors.white54,
+                      color: AppTheme.of(context).textSecondary,
                       letterSpacing: 10,
                     ),
                   ),

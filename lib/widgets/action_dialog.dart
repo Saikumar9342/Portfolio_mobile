@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 import 'primary_button.dart';
 
@@ -61,11 +60,11 @@ class ActionDialog extends StatelessWidget {
         icon = Icons.warning_amber_rounded;
         break;
       case ActionDialogType.danger:
-        primaryColor = AppTheme.errorColor;
+        primaryColor = AppTheme.of(context).errorColor;
         icon = Icons.report_problem_outlined;
         break;
       case ActionDialogType.success:
-        primaryColor = AppTheme.primaryColor;
+        primaryColor = AppTheme.of(context).primaryColor;
         icon = Icons.check_circle_outline;
         break;
     }
@@ -75,7 +74,7 @@ class ActionDialog extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: AppTheme.surfaceColor,
+          color: AppTheme.of(context).surfaceColor,
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: primaryColor.withValues(alpha: 0.2)),
           boxShadow: [
@@ -105,10 +104,9 @@ class ActionDialog extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                fontSize: 24,
+              style: AppTheme.display(context, fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: AppTheme.of(context).textPrimary,
               ),
             ),
             const SizedBox(height: 12),
@@ -117,9 +115,8 @@ class ActionDialog extends StatelessWidget {
                 child: Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    color: AppTheme.textSecondary,
+                  style: AppTheme.body(context, fontSize: 16,
+                    color: AppTheme.of(context).textSecondary,
                     height: 1.5,
                   ),
                 ),
@@ -145,13 +142,12 @@ class ActionDialog extends StatelessWidget {
                         if (onCancel != null) onCancel!();
                       },
                       style: TextButton.styleFrom(
-                        foregroundColor: AppTheme.textSecondary,
+                        foregroundColor: AppTheme.of(context).textSecondary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
                       child: Text(
                         cancelLabel,
-                        style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w600,
+                        style: AppTheme.display(context, fontWeight: FontWeight.w600,
                           letterSpacing: 1.2,
                         ),
                       ),

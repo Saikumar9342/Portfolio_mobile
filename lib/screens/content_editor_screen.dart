@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../services/cloudinary_service.dart';
 import '../services/firestore_service.dart';
 import '../services/sound_service.dart';
@@ -409,19 +408,18 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
           showDialog(
             context: context,
             builder: (context) => AlertDialog(
-              backgroundColor: AppTheme.surfaceColor,
+              backgroundColor: AppTheme.of(context).surfaceColor,
               title: Text('Save Error',
-                  style: GoogleFonts.outfit(
-                      fontWeight: FontWeight.bold, color: Colors.white)),
+                  style: AppTheme.display(context, fontWeight: FontWeight.bold, color: AppTheme.of(context).textPrimary)),
               content: Text('Failed to save changes: $e',
-                  style: GoogleFonts.inter(color: AppTheme.textSecondary)),
+                  style: AppTheme.body(context, color: AppTheme.of(context).textSecondary)),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20)),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('OK',
-                      style: TextStyle(color: AppTheme.primaryColor)),
+                  child: Text('OK',
+                      style: TextStyle(color: AppTheme.of(context).primaryColor)),
                 ),
               ],
             ),
@@ -479,10 +477,10 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppTheme.scaffoldBackgroundColor,
+        backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
         body: _isLoading
-            ? const Center(
-                child: CircularProgressIndicator(color: AppTheme.primaryColor))
+            ? Center(
+                child: CircularProgressIndicator(color: AppTheme.of(context).primaryColor))
             : Form(
                 key: _formKey,
                 child: CustomScrollView(
@@ -490,27 +488,27 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                     SliverAppBar.large(
                       title: Text(widget.title,
                           style:
-                              GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-                      backgroundColor: AppTheme.scaffoldBackgroundColor,
+                              AppTheme.display(context, fontWeight: FontWeight.bold)),
+                      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
                       surfaceTintColor: Colors.transparent,
                       pinned: true,
                       actions: [
                         Padding(
                           padding: const EdgeInsets.only(right: 16),
                           child: _isSaving
-                              ? const Center(
+                              ? Center(
                                   child: SizedBox(
                                     width: 24,
                                     height: 24,
                                     child: CircularProgressIndicator(
-                                      color: AppTheme.primaryColor,
+                                      color: AppTheme.of(context).primaryColor,
                                       strokeWidth: 2,
                                     ),
                                   ),
                                 )
                               : IconButton(
-                                  icon: const Icon(Icons.check_circle,
-                                      color: AppTheme.primaryColor, size: 32),
+                                  icon: Icon(Icons.check_circle,
+                                      color: AppTheme.of(context).primaryColor, size: 32),
                                   onPressed: _save,
                                 ),
                         ),
@@ -558,9 +556,9 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
             : FloatingActionButton.extended(
                 onPressed: _save,
                 label: Text("Save Changes",
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+                    style: AppTheme.display(context, fontWeight: FontWeight.bold)),
                 icon: const Icon(Icons.save),
-                backgroundColor: AppTheme.primaryColor,
+                backgroundColor: AppTheme.of(context).primaryColor,
               ),
       ),
     );
@@ -573,9 +571,9 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceColor,
+        backgroundColor: AppTheme.of(context).surfaceColor,
         title: Text("Add New Skill Section",
-            style: GoogleFonts.outfit(color: Colors.white)),
+            style: AppTheme.display(context, color: AppTheme.of(context).textPrimary)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -621,8 +619,8 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                 Navigator.pop(ctx);
               }
             },
-            child: const Text("Add",
-                style: TextStyle(color: AppTheme.primaryColor)),
+            child: Text("Add",
+                style: TextStyle(color: AppTheme.of(context).primaryColor)),
           )
         ],
       ),
@@ -668,9 +666,9 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
             height: 200,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: AppTheme.surfaceColor,
+              color: AppTheme.of(context).surfaceColor,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white10),
+              border: Border.all(color: AppTheme.of(context).borderColor),
               image: !_isUploadingImage && field.controller.text.isNotEmpty
                   ? DecorationImage(
                       image: NetworkImage(field.controller.text),
@@ -681,21 +679,21 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                   : null,
             ),
             child: _isUploadingImage
-                ? const Center(
+                ? Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        CircularProgressIndicator(color: AppTheme.primaryColor),
+                        CircularProgressIndicator(color: AppTheme.of(context).primaryColor),
                         SizedBox(height: 12),
                         Text("Uploading...",
-                            style: TextStyle(color: AppTheme.textSecondary)),
+                            style: TextStyle(color: AppTheme.of(context).textSecondary)),
                       ],
                     ),
                   )
                 : field.controller.text.isEmpty
-                    ? const Center(
+                    ? Center(
                         child:
-                            Icon(Icons.image, size: 48, color: Colors.white24))
+                            Icon(Icons.image, size: 48, color: AppTheme.of(context).textSecondary))
                     : null,
           ),
           const SizedBox(height: 12),
@@ -711,22 +709,21 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.05),
+                color: AppTheme.of(context).primaryColor.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.2)),
+                    color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline,
-                      size: 20, color: AppTheme.primaryColor),
+                  Icon(Icons.info_outline,
+                      size: 20, color: AppTheme.of(context).primaryColor),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       "Images are common across all languages. To update this image, please switch back to the default (English) version.",
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        color: AppTheme.textSecondary,
+                      style: AppTheme.body(context, fontSize: 13,
+                        color: AppTheme.of(context).textSecondary,
                         height: 1.4,
                       ),
                     ),
@@ -793,9 +790,9 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                     showDialog(
                       context: context,
                       barrierDismissible: false,
-                      builder: (ctx) => const Center(
+                      builder: (ctx) => Center(
                         child: CircularProgressIndicator(
-                            color: AppTheme.primaryColor),
+                            color: AppTheme.of(context).primaryColor),
                       ),
                     );
 
@@ -822,20 +819,19 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                   },
                   icon: Icon(
                     canUsePremium ? Icons.auto_awesome : Icons.lock_rounded,
-                    color: AppTheme.primaryColor,
+                    color: AppTheme.of(context).primaryColor,
                     size: 18,
                   ),
                   label: Text(
                     canUsePremium ? "AI Enhance" : "AI Enhance (Locked)",
-                    style: GoogleFonts.inter(
-                      color: AppTheme.primaryColor,
+                    style: AppTheme.body(context, color: AppTheme.of(context).primaryColor,
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
                   ),
                   style: TextButton.styleFrom(
                     backgroundColor:
-                        AppTheme.primaryColor.withValues(alpha: 0.1),
+                        AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
                     padding:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     shape: RoundedRectangleBorder(
@@ -861,10 +857,9 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
       children: [
         Text(
           key.toUpperCase(),
-          style: GoogleFonts.inter(
-            fontSize: 14,
+          style: AppTheme.body(context, fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppTheme.textSecondary,
+            color: AppTheme.of(context).textSecondary,
           ),
         ),
         const SizedBox(height: 12),
@@ -878,16 +873,16 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
           return Container(
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-                color: AppTheme.inputFillColor,
+                color: AppTheme.of(context).inputFillColor,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white10)),
+                border: Border.all(color: AppTheme.of(context).borderColor)),
             child: ListTile(
               title: Text(title,
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold)),
+                  style: TextStyle(
+                      color: AppTheme.of(context).textPrimary, fontWeight: FontWeight.bold)),
               subtitle: subtitle.isNotEmpty
                   ? Text(subtitle,
-                      style: const TextStyle(color: Colors.white70),
+                      style: TextStyle(color: AppTheme.of(context).textSecondary),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis)
                   : null,
@@ -895,11 +890,11 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.edit, color: AppTheme.primaryColor),
+                    icon: Icon(Icons.edit, color: AppTheme.of(context).primaryColor),
                     onPressed: () => _editListItem(key, items, index, field),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.delete, color: AppTheme.errorColor),
+                    icon: Icon(Icons.delete, color: AppTheme.of(context).errorColor),
                     onPressed: () {
                       setState(() {
                         items.removeAt(index);
@@ -946,7 +941,7 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.surfaceColor,
+      backgroundColor: AppTheme.of(context).surfaceColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -967,14 +962,13 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                 children: [
                   Text(
                     isNew ? "Add Item" : "Edit Item",
-                    style: GoogleFonts.outfit(
-                      color: Colors.white,
+                    style: AppTheme.display(context, color: AppTheme.of(context).textPrimary,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white54),
+                    icon: Icon(Icons.close, color: AppTheme.of(context).textSecondary),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -1173,19 +1167,19 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
     Widget datePickerTheme(BuildContext context, Widget? child) {
       return Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: AppTheme.primaryColor, // Header background & selected day
-            onPrimary: Colors.black, // Text on selected day
-            surface: AppTheme.surfaceColor, // Dialog background
-            onSurface: Colors.white, // Normal text
+          colorScheme: ColorScheme.dark(
+            primary: AppTheme.of(context).primaryColor, // Header background & selected day
+            onPrimary: AppTheme.of(context).primaryForeground, // Text on selected day
+            surface: AppTheme.of(context).surfaceColor, // Dialog background
+            onSurface: AppTheme.of(context).textPrimary, // Normal text
           ),
           textButtonTheme: TextButtonThemeData(
             style: TextButton.styleFrom(
-              foregroundColor: AppTheme.primaryColor, // Button text color
+              foregroundColor: AppTheme.of(context).primaryColor, // Button text color
             ),
           ),
           dialogTheme:
-              const DialogThemeData(backgroundColor: AppTheme.surfaceColor),
+              DialogThemeData(backgroundColor: AppTheme.of(context).surfaceColor),
         ),
         child: child!,
       );
@@ -1232,19 +1226,19 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
       final isCurrent = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: AppTheme.surfaceColor,
+          backgroundColor: AppTheme.of(context).surfaceColor,
           title: Text("Currently working here?",
-              style: GoogleFonts.outfit(color: Colors.white)),
+              style: AppTheme.display(context, color: AppTheme.of(context).textPrimary)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text("No, I left",
-                  style: TextStyle(color: Colors.white70)),
+              child: Text("No, I left",
+                  style: TextStyle(color: AppTheme.of(context).textSecondary)),
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text("Yes, Current",
-                  style: TextStyle(color: AppTheme.primaryColor)),
+              child: Text("Yes, Current",
+                  style: TextStyle(color: AppTheme.of(context).primaryColor)),
             ),
           ],
         ),
@@ -1344,10 +1338,9 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
       children: [
         Text(
           "SELECT ICON",
-          style: GoogleFonts.inter(
-            fontSize: 12,
+          style: AppTheme.body(context, fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: AppTheme.textSecondary,
+            color: AppTheme.of(context).textSecondary,
           ),
         ),
         const SizedBox(height: 8),
@@ -1386,17 +1379,17 @@ class _ContentEditorScreenState extends State<ContentEditorScreen> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppTheme.primaryColor
-                        : AppTheme.inputFillColor,
+                        ? AppTheme.of(context).primaryColor
+                        : AppTheme.of(context).inputFillColor,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color:
-                          isSelected ? AppTheme.primaryColor : Colors.white10,
+                          isSelected ? AppTheme.of(context).primaryColor : AppTheme.of(context).borderColor,
                     ),
                   ),
                   child: Icon(
                     _getIconData(iconName),
-                    color: isSelected ? Colors.white : Colors.white70,
+                    color: isSelected ? AppTheme.of(context).textPrimary : AppTheme.of(context).textSecondary,
                     size: 20,
                   ),
                 ),

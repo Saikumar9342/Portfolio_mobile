@@ -4,10 +4,12 @@ import 'dart:io';
 
 import 'studio_ui_config.dart';
 import 'studio_brand_config.dart';
+import 'studio_design_config.dart';
 
 /// Only the public, fixed Studio endpoint; no permissions, credentials,
 /// redirects, account identifiers, Firebase project access, or device data.
 Future<String?> fetchPublishedStudioUi() => _fetchPublic('/api/ui/v1', studioUiMaxLength);
+Future<String?> fetchPublishedStudioDesign() => _fetchPublic('/api/design/v1', studioDesignMaxLength);
 Future<String?> fetchPublishedStudioBrand() => _fetchPublic('/api/brand/v1', studioBrandMaxLength);
 
 Future<String?> _fetchPublic(String path, int maxLength) async {

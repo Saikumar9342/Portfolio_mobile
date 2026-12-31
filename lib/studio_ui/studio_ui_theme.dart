@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'studio_ui_config.dart';
+import '../theme/app_theme.dart';
 import 'studio_ui_host.dart';
 
 /// Preserve existing data/auth/navigation. Only four scoped visual families.
@@ -30,7 +31,7 @@ ThemeData applyStudioUiTheme(ThemeData base, StudioUiSettings settings) {
     inputDecorationTheme: original.copyWith(
       filled: input == null ? original.filled : !outlined,
       contentPadding: settings['density'] == null ? original.contentPadding :
-          EdgeInsets.symmetric(horizontal: settings.spacing(20), vertical: settings.spacing(18)),
+          EdgeInsets.symmetric(horizontal: settings.spacing((original.contentPadding?.resolve(TextDirection.ltr).horizontal??40)/2), vertical: settings.spacing((original.contentPadding?.resolve(TextDirection.ltr).vertical??36)/2)),
       border: outlined ? normal : input == 'filled' ? OutlineInputBorder(borderRadius: shape, borderSide: BorderSide.none) : resize(original.border),
       enabledBorder: outlined ? normal : input == 'filled' ? OutlineInputBorder(borderRadius: shape, borderSide: BorderSide.none) : resize(original.enabledBorder),
       focusedBorder: outlined ? focused : resize(original.focusedBorder),
@@ -49,9 +50,9 @@ BoxDecoration studioUiCard({
   bool semantic = false,
 }) {
   final config = StudioUiHost.of(context);
-  final corner = BorderRadius.circular(config.radius(radius));
+  final corner = BorderRadius.circular(config.radius(semantic?radius:AppTheme.of(context).radius));
   final option = semantic ? null : config['cardStyle'];
-  if (config['radius'] == null && option == null) return original;
+  if (config['radius'] == null && option == null) return original.copyWith(borderRadius:corner);
   final theme = Theme.of(context);
   final surface = theme.cardTheme.color ?? theme.colorScheme.surface;
   final outline = theme.colorScheme.onSurface.withValues(alpha: .40);
@@ -79,12 +80,11 @@ ButtonStyle? studioUiPrimaryStyle(BuildContext context, {required Color primary,
   final config = StudioUiHost.of(context);
   if (semantic || !enabled) return original;
   final option = config['buttonStyle'];
-  final corner = config['radius'];
-  if (option == null && corner == null) return original;
+  
   final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(config.radius(fallbackRadius)));
+      borderRadius: BorderRadius.circular(config.radius(AppTheme.of(context).radius)));
   final result = (original ?? const ButtonStyle()).copyWith(
-    shape: corner == null ? original?.shape : WidgetStatePropertyAll(shape),
+    shape: WidgetStatePropertyAll(shape),
   );
   if (option == null) return result;
   return result.copyWith(

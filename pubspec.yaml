@@ -50,3 +50,8 @@ flutter:
     - assets/images/brand_logo.png
     - assets/images/brand_logo.svg
     - .env
+    - assets/fonts/Jersey15-OFL.txt
+  fonts:
+    - family: Jersey 15
+      fonts:
+        - asset: assets/fonts/Jersey15-Regular.ttf

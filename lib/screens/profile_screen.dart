@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -161,17 +160,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
           SliverAppBar(
             pinned: true,
-            backgroundColor: AppTheme.scaffoldBackgroundColor,
+            backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
             surfaceTintColor: Colors.transparent,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                  color: AppTheme.textPrimary),
+              icon: Icon(Icons.arrow_back_ios_new_rounded,
+                  color: AppTheme.of(context).textPrimary),
               onPressed: () => Navigator.pop(context),
             ),
             title: const SizedBox.shrink(),
@@ -189,14 +188,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         height: 100,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFC6A969), Color(0xFFE5D5A8)],
+                          gradient: LinearGradient(
+                            colors: [AppTheme.of(context).primaryColor, AppTheme.of(context).accentColor],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFC6A969)
+                              color: AppTheme.of(context).primaryColor
                                   .withValues(alpha: 0.3),
                               blurRadius: 20,
                               spreadRadius: 5,
@@ -209,10 +208,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     ? _nameController.text[0]
                                     : 'S')
                                 .toUpperCase(),
-                            style: GoogleFonts.outfit(
-                              fontSize: 40,
+                            style: AppTheme.display(context, fontSize: 40,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: AppTheme.of(context).textPrimary,
                             ),
                           ),
                         ),
@@ -220,9 +218,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SizedBox(height: 16),
                       Text(
                         user?.email ?? 'Signed in',
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          color: AppTheme.textSecondary,
+                        style: AppTheme.body(context, fontSize: 14,
+                          color: AppTheme.of(context).textSecondary,
                         ),
                       ),
                     ],
@@ -263,28 +260,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _updateProfile,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryColor,
+                      backgroundColor: AppTheme.of(context).primaryColor,
                       disabledBackgroundColor:
-                          AppTheme.primaryColor.withValues(alpha: 0.5),
+                          AppTheme.of(context).primaryColor.withValues(alpha: 0.5),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                     child: _isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 24,
                             height: 24,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: AppTheme.of(context).textPrimary,
                               strokeWidth: 2,
                             ),
                           )
                         : Text(
                             "SAVE CHANGES",
-                            style: GoogleFonts.outfit(
-                              fontSize: 16,
+                            style: AppTheme.display(context, fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: AppTheme.of(context).textPrimary,
                               letterSpacing: 1,
                             ),
                           ),
@@ -297,7 +293,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: "Domain Settings",
                   subtitle: "Configure public link and custom domain",
                   icon: Icons.language_rounded,
-                  color: AppTheme.primaryColor,
+                  color: AppTheme.of(context).primaryColor,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -309,7 +305,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: "Upgrade to Premium",
                   subtitle: "Unlock AI tools, custom domain and translations",
                   icon: Icons.workspace_premium_rounded,
-                  color: AppTheme.primaryColor,
+                  color: AppTheme.of(context).primaryColor,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -324,7 +320,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: "Reset Database",
                   subtitle: "Permanently delete all data to start fresh",
                   icon: Icons.delete_forever_rounded,
-                  color: AppTheme.errorColor,
+                  color: AppTheme.of(context).errorColor,
                   onTap: _clearDatabase,
                 ),
                 const SizedBox(height: 16),
@@ -332,7 +328,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: "Sign Out",
                   subtitle: "Log out of your account",
                   icon: Icons.logout_rounded,
-                  color: AppTheme.errorColor,
+                  color: AppTheme.of(context).errorColor,
                   onTap: _handleLogout,
                 ),
                 const SizedBox(height: 32),
@@ -342,7 +338,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: "Privacy Policy",
                   subtitle: "Read our privacy policy",
                   icon: Icons.privacy_tip_rounded,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.of(context).textSecondary,
                   onTap: () =>
                       _launchUrl('https://atom.anithix.com/privacy-policy'),
                 ),
@@ -351,7 +347,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: "Terms of Service",
                   subtitle: "Read our terms of service",
                   icon: Icons.description_rounded,
-                  color: AppTheme.textSecondary,
+                  color: AppTheme.of(context).textSecondary,
                   onTap: () =>
                       _launchUrl('https://atom.anithix.com/terms-of-service'),
                 ),
@@ -367,10 +363,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: GoogleFonts.outfit(
-        fontSize: 12,
+      style: AppTheme.display(context, fontSize: 12,
         fontWeight: FontWeight.bold,
-        color: AppTheme.textSecondary.withValues(alpha: 0.5),
+        color: AppTheme.of(context).textSecondary.withValues(alpha: 0.5),
         letterSpacing: 1.2,
       ),
     );
@@ -386,15 +381,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.inputFillColor,
+        color: AppTheme.of(context).inputFillColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isEditing ? AppTheme.primaryColor : Colors.white10,
+          color: isEditing ? AppTheme.of(context).primaryColor : AppTheme.of(context).borderColor,
         ),
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppTheme.textSecondary, size: 20),
+          Icon(icon, color: AppTheme.of(context).textSecondary, size: 20),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -402,19 +397,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Text(
                   label.toUpperCase(),
-                  style: GoogleFonts.outfit(
-                    fontSize: 12,
+                  style: AppTheme.display(context, fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.textSecondary.withValues(alpha: 0.5),
+                    color: AppTheme.of(context).textSecondary.withValues(alpha: 0.5),
                     letterSpacing: 1.2,
                   ),
                 ),
                 TextField(
                   controller: controller,
                   enabled: isEditing,
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    color: Colors.white,
+                  style: AppTheme.body(context, fontSize: 16,
+                    color: AppTheme.of(context).textPrimary,
                     fontWeight: FontWeight.w500,
                   ),
                   decoration: const InputDecoration(
@@ -430,7 +423,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             IconButton(
               icon: Icon(
                 isEditing ? Icons.close_rounded : Icons.edit_rounded,
-                color: isEditing ? AppTheme.errorColor : AppTheme.primaryColor,
+                color: isEditing ? AppTheme.of(context).errorColor : AppTheme.of(context).primaryColor,
                 size: 20,
               ),
               onPressed: onEditPressed,
@@ -476,18 +469,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.outfit(
-                        fontSize: 16,
+                      style: AppTheme.display(context, fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppTheme.of(context).textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
+                      style: AppTheme.body(context, fontSize: 12,
+                        color: AppTheme.of(context).textSecondary,
                       ),
                     ),
                   ],

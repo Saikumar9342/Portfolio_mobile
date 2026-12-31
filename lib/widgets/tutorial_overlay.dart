@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -249,12 +248,12 @@ class TutorialOverlayState extends State<TutorialOverlay>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: AppTheme.primaryColor,
+                      color: AppTheme.of(context).primaryColor,
                       width: 2,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primaryColor.withValues(alpha: 0.3),
+                        color: AppTheme.of(context).primaryColor.withValues(alpha: 0.3),
                         blurRadius: 10,
                         spreadRadius: 2,
                       ),
@@ -292,10 +291,10 @@ class TutorialOverlayState extends State<TutorialOverlay>
             child: Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: AppTheme.surfaceColor,
+                color: AppTheme.of(context).surfaceColor,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.2),
+                  color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2),
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -311,13 +310,12 @@ class TutorialOverlayState extends State<TutorialOverlay>
                   Row(
                     children: [
                       Icon(_steps[_currentStep].icon,
-                          color: AppTheme.primaryColor, size: 20),
+                          color: AppTheme.of(context).primaryColor, size: 20),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           _steps[_currentStep].title,
-                          style: GoogleFonts.outfit(
-                            color: Colors.white,
+                          style: AppTheme.display(context, color: AppTheme.of(context).textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 2,
@@ -326,8 +324,8 @@ class TutorialOverlayState extends State<TutorialOverlay>
                       ),
                       IconButton(
                         onPressed: widget.onDismiss,
-                        icon: const Icon(Icons.close,
-                            color: Colors.white24, size: 20),
+                        icon: Icon(Icons.close,
+                            color: AppTheme.of(context).textSecondary, size: 20),
                         tooltip: "Stop Tutorial",
                       ),
                     ],
@@ -338,21 +336,20 @@ class TutorialOverlayState extends State<TutorialOverlay>
                       padding: const EdgeInsets.symmetric(
                           vertical: 12, horizontal: 16),
                       decoration: BoxDecoration(
-                        color: AppTheme.successColor.withValues(alpha: 0.1),
+                        color: AppTheme.of(context).successColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                             color:
-                                AppTheme.successColor.withValues(alpha: 0.3)),
+                                AppTheme.of(context).successColor.withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.stars_rounded,
-                              color: AppTheme.successColor, size: 24),
+                          Icon(Icons.stars_rounded,
+                              color: AppTheme.of(context).successColor, size: 24),
                           const SizedBox(width: 12),
                           Text(
                             _appreciationText,
-                            style: GoogleFonts.outfit(
-                              color: AppTheme.successColor,
+                            style: AppTheme.display(context, color: AppTheme.of(context).successColor,
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
                             ),
@@ -363,8 +360,7 @@ class TutorialOverlayState extends State<TutorialOverlay>
                   else
                     Text(
                       _steps[_currentStep].description,
-                      style: GoogleFonts.inter(
-                        color: AppTheme.textSecondary,
+                      style: AppTheme.body(context, color: AppTheme.of(context).textSecondary,
                         fontSize: 14,
                         height: 1.5,
                       ),
@@ -376,9 +372,8 @@ class TutorialOverlayState extends State<TutorialOverlay>
                       if (_steps.length > 1)
                         Text(
                           "${_currentStep + 1} / ${_steps.length}",
-                          style: GoogleFonts.inter(
-                            color:
-                                AppTheme.textSecondary.withValues(alpha: 0.5),
+                          style: AppTheme.body(context, color:
+                                AppTheme.of(context).textSecondary.withValues(alpha: 0.5),
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -393,7 +388,7 @@ class TutorialOverlayState extends State<TutorialOverlay>
                             ElevatedButton(
                               onPressed: _next,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppTheme.primaryColor,
+                                backgroundColor: AppTheme.of(context).primaryColor,
                                 minimumSize: const Size(100, 44),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -403,8 +398,7 @@ class TutorialOverlayState extends State<TutorialOverlay>
                                 _currentStep == _steps.length - 1
                                     ? "GOT IT"
                                     : "NEXT",
-                                style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold,
+                                style: AppTheme.display(context, fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                 ),
                               ),
@@ -414,8 +408,7 @@ class TutorialOverlayState extends State<TutorialOverlay>
                             onPressed: widget.onDismiss,
                             child: Text(
                               "STOP TUTORIAL",
-                              style: GoogleFonts.outfit(
-                                color: AppTheme.errorColor,
+                              style: AppTheme.display(context, color: AppTheme.of(context).errorColor,
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'studio_ui_config.dart';
 import 'studio_brand_config.dart';
+import 'studio_design_config.dart';
 import 'studio_ui_transport_stub.dart'
     if (dart.library.io) 'studio_ui_transport_io.dart';
 
@@ -13,12 +14,14 @@ class StudioUiHost extends StatefulWidget {
   /// Test injection only; production uses the fixed public read-only endpoint.
   final Future<String?> Function()? loader;
   final Future<String?> Function()? brandLoader;
+  final Future<String?> Function()? designLoader;
   const StudioUiHost({
     super.key,
     required this.product,
     required this.builder,
     this.loader,
     this.brandLoader,
+    this.designLoader,
   });
 
   static StudioUiSettings of(BuildContext context) =>
@@ -29,6 +32,10 @@ class StudioUiHost extends StatefulWidget {
       context.dependOnInheritedWidgetOfExactType<_StudioUiScope>()?.brand ??
       const StudioBrandSettings.defaults();
 
+  static StudioDesignSettings designOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_StudioUiScope>()?.design ??
+      const StudioDesignSettings.defaults();
+
   @override
   State<StudioUiHost> createState() => _StudioUiHostState();
 }
@@ -37,6 +44,7 @@ class _StudioUiHostState extends State<StudioUiHost>
     with WidgetsBindingObserver {
   StudioUiSettings _settings = const StudioUiSettings.defaults();
   StudioBrandSettings _brand = const StudioBrandSettings.defaults();
+  StudioDesignSettings _design = const StudioDesignSettings.defaults();
   Timer? _timer;
   bool _fetching = false;
 
@@ -59,7 +67,7 @@ class _StudioUiHostState extends State<StudioUiHost>
     if (_fetching) return;
     _fetching = true;
     try {
-      await Future.wait([_refreshUi(), if (widget.product == 'atom') _refreshBrand()]);
+      await Future.wait([_refreshUi(), if (widget.product == 'atom') ...[_refreshBrand(),_refreshDesign()]]);
     } finally {
       _fetching = false;
     }
@@ -89,6 +97,16 @@ class _StudioUiHostState extends State<StudioUiHost>
     }
   }
 
+  Future<void> _refreshDesign() async {
+    try {
+      final raw = await (widget.designLoader ?? fetchPublishedStudioDesign)();
+      if(raw==null||!mounted)return;
+      final next=StudioDesignSettings.parse(raw);
+      if(next.revision<=_design.revision)return;
+      setState(()=>_design=next);
+    }catch(_){ /* retain last valid independent design revision */ }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -110,6 +128,7 @@ class _StudioUiHostState extends State<StudioUiHost>
   Widget build(BuildContext context) => _StudioUiScope(
     settings: _settings,
     brand: _brand,
+    design: _design,
     child: Builder(builder: (context) => widget.builder(context, _settings)),
   );
 }
@@ -117,8 +136,9 @@ class _StudioUiHostState extends State<StudioUiHost>
 class _StudioUiScope extends InheritedWidget {
   final StudioUiSettings settings;
   final StudioBrandSettings brand;
-  const _StudioUiScope({required this.settings, required this.brand, required super.child});
+  final StudioDesignSettings design;
+  const _StudioUiScope({required this.settings, required this.brand, required this.design, required super.child});
   @override
   bool updateShouldNotify(_StudioUiScope oldWidget) =>
-      oldWidget.settings != settings || oldWidget.brand != brand;
+      oldWidget.settings != settings || oldWidget.brand != brand || oldWidget.design != design;
 }

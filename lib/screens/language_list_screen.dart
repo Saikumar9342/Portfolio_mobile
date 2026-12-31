@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/language.dart';
 import '../services/firestore_service.dart';
@@ -77,13 +76,13 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return Scaffold(
-                  backgroundColor: AppTheme.scaffoldBackgroundColor,
+                  backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
                   body: Center(child: Text('Error: ${snapshot.error}')),
                 );
               }
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Scaffold(
-                  backgroundColor: AppTheme.scaffoldBackgroundColor,
+                return Scaffold(
+                  backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
                   body: Center(child: CircularProgressIndicator()),
                 );
               }
@@ -106,20 +105,20 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
               }
 
               return Scaffold(
-                backgroundColor: AppTheme.scaffoldBackgroundColor,
+                backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
                 appBar: AppBar(
-                  backgroundColor: AppTheme.scaffoldBackgroundColor,
+                  backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
                   elevation: 0,
                   title: Text(
                     "Languages",
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+                    style: AppTheme.display(context, fontWeight: FontWeight.bold),
                   ),
                   actions: [
                     IconButton(
                       icon: Icon(Icons.sync_rounded,
                           color: canUsePremium
                               ? Colors.blueAccent
-                              : Colors.white24),
+                              : AppTheme.of(context).textSecondary),
                       tooltip: "Sync global languages",
                       onPressed: () async {
                         if (!canUsePremium) {
@@ -133,8 +132,8 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                     IconButton(
                       icon: Icon(Icons.add,
                           color: canUsePremium
-                              ? AppTheme.primaryColor
-                              : Colors.white24),
+                              ? AppTheme.of(context).primaryColor
+                              : AppTheme.of(context).textSecondary),
                       onPressed: () async {
                         if (!canUsePremium) {
                           await entitlementService.ensurePremiumAccess(context,
@@ -159,7 +158,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                     final bool isLocked = !canUsePremium && lang.code != 'en';
 
                     return Card(
-                      color: AppTheme.surfaceColor,
+                      color: AppTheme.of(context).surfaceColor,
                       margin: const EdgeInsets.only(bottom: 12),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16)),
@@ -169,18 +168,18 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                         title: Row(
                           children: [
                             Text(lang.name,
-                                style: const TextStyle(
-                                    color: Colors.white,
+                                style: TextStyle(
+                                    color: AppTheme.of(context).textPrimary,
                                     fontWeight: FontWeight.bold)),
                             if (isLocked) ...[
                               const SizedBox(width: 8),
-                              const Icon(Icons.lock_rounded,
-                                  size: 14, color: Colors.white38),
+                              Icon(Icons.lock_rounded,
+                                  size: 14, color: AppTheme.of(context).textSecondary),
                             ],
                           ],
                         ),
                         subtitle: Text(lang.code.toUpperCase(),
-                            style: const TextStyle(color: Colors.white70)),
+                            style: TextStyle(color: AppTheme.of(context).textSecondary)),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -193,8 +192,8 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                                 onPressed: () =>
                                     _deleteLanguage(context, lang.code),
                               ),
-                            const Icon(Icons.chevron_right,
-                                color: Colors.white54),
+                            Icon(Icons.chevron_right,
+                                color: AppTheme.of(context).textSecondary),
                           ],
                         ),
                         onTap: () async {
@@ -224,14 +223,14 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppTheme.primaryColor.withValues(alpha: 0.15),
-            AppTheme.primaryColor.withValues(alpha: 0.05),
+            AppTheme.of(context).primaryColor.withValues(alpha: 0.15),
+            AppTheme.of(context).primaryColor.withValues(alpha: 0.05),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.2)),
+        border: Border.all(color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2)),
       ),
       child: Column(
         children: [
@@ -240,11 +239,11 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                  color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.workspace_premium_rounded,
-                    color: AppTheme.primaryColor, size: 24),
+                child: Icon(Icons.workspace_premium_rounded,
+                    color: AppTheme.of(context).primaryColor, size: 24),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -253,15 +252,13 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                   children: [
                     Text(
                       "Global Presence",
-                      style: GoogleFonts.outfit(
-                          fontSize: 18,
+                      style: AppTheme.display(context, fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white),
+                          color: AppTheme.of(context).textPrimary),
                     ),
                     Text(
                       "Scale your portfolio across 50+ languages with automated AI translation.",
-                      style: GoogleFonts.inter(
-                          fontSize: 12, color: Colors.white70, height: 1.4),
+                      style: AppTheme.body(context, fontSize: 12, color: AppTheme.of(context).textSecondary, height: 1.4),
                     ),
                   ],
                 ),
@@ -275,7 +272,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
               onPressed: () => entitlementService.ensurePremiumAccess(context,
                   featureName: "Multi-Language"),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.primaryColor,
+                backgroundColor: AppTheme.of(context).primaryColor,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),
@@ -326,9 +323,9 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          backgroundColor: AppTheme.surfaceColor,
+          backgroundColor: AppTheme.of(context).surfaceColor,
           title:
-              const Text("Add Language", style: TextStyle(color: Colors.white)),
+              Text("Add Language", style: TextStyle(color: AppTheme.of(context).textPrimary)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -390,13 +387,13 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                 enabled: false,
               ),
               if (isSearching)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 8.0),
                   child: LinearProgressIndicator(
                     minHeight: 2,
                     backgroundColor: Colors.transparent,
                     valueColor:
-                        AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+                        AlwaysStoppedAnimation<Color>(AppTheme.of(context).primaryColor),
                   ),
                 ),
             ],
@@ -524,29 +521,28 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
           margin: const EdgeInsets.symmetric(horizontal: 40),
           padding: const EdgeInsets.all(28),
           decoration: BoxDecoration(
-            color: AppTheme.surfaceColor.withValues(alpha: 0.9),
+            color: AppTheme.of(context).surfaceColor.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(32),
             border:
-                Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.2)),
+                Border.all(color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2)),
           ),
           child: progressNotifier == null
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SizedBox(
+                    SizedBox(
                       width: 40,
                       height: 40,
                       child: CircularProgressIndicator(
                         strokeWidth: 3,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                            AppTheme.primaryColor),
+                            AppTheme.of(context).primaryColor),
                       ),
                     ),
                     const SizedBox(height: 24),
                     Text(
                       "Synchronizing Experience",
-                      style: GoogleFonts.outfit(
-                        color: AppTheme.primaryColor,
+                      style: AppTheme.display(context, color: AppTheme.of(context).primaryColor,
                         fontSize: 12,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 2,
@@ -557,8 +553,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                     const SizedBox(height: 8),
                     Text(
                       "Setting up language & translating content...",
-                      style: GoogleFonts.inter(
-                        color: Colors.white70,
+                      style: AppTheme.body(context, color: AppTheme.of(context).textSecondary,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                         decoration: TextDecoration.none,
@@ -576,8 +571,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                       children: [
                         Text(
                           "Synchronizing Experience",
-                          style: GoogleFonts.outfit(
-                            color: AppTheme.primaryColor,
+                          style: AppTheme.display(context, color: AppTheme.of(context).primaryColor,
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 2,
@@ -588,8 +582,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                         const SizedBox(height: 12),
                         Text(
                           progress.message,
-                          style: GoogleFonts.inter(
-                            color: Colors.white,
+                          style: AppTheme.body(context, color: AppTheme.of(context).textPrimary,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             decoration: TextDecoration.none,
@@ -602,16 +595,15 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                           child: LinearProgressIndicator(
                             value: progress.fraction,
                             minHeight: 8,
-                            backgroundColor: Colors.white10,
-                            valueColor: const AlwaysStoppedAnimation<Color>(
-                                AppTheme.primaryColor),
+                            backgroundColor: AppTheme.of(context).borderColor,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                AppTheme.of(context).primaryColor),
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           progress.counterLabel,
-                          style: GoogleFonts.inter(
-                            color: Colors.white70,
+                          style: AppTheme.body(context, color: AppTheme.of(context).textSecondary,
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
                             decoration: TextDecoration.none,
@@ -631,12 +623,12 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceColor,
-        title: const Text("Delete Language?",
-            style: TextStyle(color: Colors.white)),
-        content: const Text(
+        backgroundColor: AppTheme.of(context).surfaceColor,
+        title: Text("Delete Language?",
+            style: TextStyle(color: AppTheme.of(context).textPrimary)),
+        content: Text(
             "This will delete the language configuration. Content might remain in database.",
-            style: TextStyle(color: Colors.white70)),
+            style: TextStyle(color: AppTheme.of(context).textSecondary)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx), child: const Text("Cancel")),
@@ -660,9 +652,9 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceColor,
+        backgroundColor: AppTheme.of(context).surfaceColor,
         title:
-            const Text("Edit Language", style: TextStyle(color: Colors.white)),
+            Text("Edit Language", style: TextStyle(color: AppTheme.of(context).textPrimary)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -691,8 +683,8 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                 if (ctx.mounted) Navigator.pop(ctx);
               }
             },
-            child: const Text("Save",
-                style: TextStyle(color: AppTheme.primaryColor)),
+            child: Text("Save",
+                style: TextStyle(color: AppTheme.of(context).primaryColor)),
           ),
         ],
       ),
@@ -703,7 +695,7 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true, // Allow it to take more space if needed
-      backgroundColor: AppTheme.surfaceColor,
+      backgroundColor: AppTheme.of(context).surfaceColor,
       builder: (ctx) => DraggableScrollableSheet(
         initialChildSize: 0.7,
         minChildSize: 0.4,
@@ -722,30 +714,29 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: AppTheme.of(context).textSecondary,
                         borderRadius: BorderRadius.circular(2)),
                   ),
                 ),
                 const SizedBox(height: 20),
                 Text("Edit ${lang.name} Content",
-                    style: GoogleFonts.outfit(
-                        fontSize: 20,
+                    style: AppTheme.display(context, fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white)),
+                        color: AppTheme.of(context).textPrimary)),
                 const SizedBox(height: 20),
                 ListTile(
                   leading:
                       const Icon(Icons.edit_note, color: Colors.blueAccent),
-                  title: const Text("Edit Language Details",
-                      style: TextStyle(color: Colors.white)),
-                  subtitle: const Text("Name & Flag",
-                      style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  title: Text("Edit Language Details",
+                      style: TextStyle(color: AppTheme.of(context).textPrimary)),
+                  subtitle: Text("Name & Flag",
+                      style: TextStyle(color: AppTheme.of(context).textSecondary, fontSize: 12)),
                   onTap: () {
                     Navigator.pop(context);
                     _showEditLanguageDialog(context, lang);
                   },
                 ),
-                const Divider(color: Colors.white10),
+                Divider(color: AppTheme.of(context).borderColor),
                 _buildOption(
                     context, "Hero Section", Icons.monitor, 'hero', lang.code),
                 _buildOption(context, "About & Socials", Icons.person, 'about',
@@ -757,9 +748,9 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                 _buildOption(context, "Projects Page", Icons.work,
                     'projects_page', lang.code),
                 ListTile(
-                  leading: const Icon(Icons.apps, color: AppTheme.primaryColor),
-                  title: const Text("Manage Projects",
-                      style: TextStyle(color: Colors.white)),
+                  leading: Icon(Icons.apps, color: AppTheme.of(context).primaryColor),
+                  title: Text("Manage Projects",
+                      style: TextStyle(color: AppTheme.of(context).textPrimary)),
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.push(
@@ -771,9 +762,9 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.code, color: AppTheme.primaryColor),
-                  title: const Text("Manage Skills",
-                      style: TextStyle(color: Colors.white)),
+                  leading: Icon(Icons.code, color: AppTheme.of(context).primaryColor),
+                  title: Text("Manage Skills",
+                      style: TextStyle(color: AppTheme.of(context).textPrimary)),
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.push(
@@ -799,8 +790,8 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
   Widget _buildOption(BuildContext context, String title, IconData icon,
       String docId, String langCode) {
     return ListTile(
-      leading: Icon(icon, color: AppTheme.primaryColor),
-      title: Text(title, style: const TextStyle(color: Colors.white)),
+      leading: Icon(icon, color: AppTheme.of(context).primaryColor),
+      title: Text(title, style: TextStyle(color: AppTheme.of(context).textPrimary)),
       onTap: () {
         Navigator.pop(context); // Close sheet
         Navigator.push(
@@ -821,26 +812,26 @@ class _LanguageListScreenState extends State<LanguageListScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceColor,
+        backgroundColor: AppTheme.of(context).surfaceColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
           children: [
             Icon(
               isError ? Icons.error_outline : Icons.check_circle_outline,
-              color: isError ? Colors.redAccent : AppTheme.primaryColor,
+              color: isError ? Colors.redAccent : AppTheme.of(context).primaryColor,
             ),
             const SizedBox(width: 12),
-            Text(title, style: const TextStyle(color: Colors.white)),
+            Text(title, style: TextStyle(color: AppTheme.of(context).textPrimary)),
           ],
         ),
-        content: Text(message, style: const TextStyle(color: Colors.white70)),
+        content: Text(message, style: TextStyle(color: AppTheme.of(context).textSecondary)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(
               "OK",
               style: TextStyle(
-                color: isError ? Colors.redAccent : AppTheme.primaryColor,
+                color: isError ? Colors.redAccent : AppTheme.of(context).primaryColor,
                 fontWeight: FontWeight.bold,
               ),
             ),

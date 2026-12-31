@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
 import '../services/firestore_service.dart';
@@ -67,8 +66,8 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text("Design settings saved successfully.",
-              style: GoogleFonts.inter(color: Colors.white)),
-          backgroundColor: AppTheme.primaryColor,
+              style: AppTheme.body(context, color: AppTheme.of(context).textPrimary)),
+          backgroundColor: AppTheme.of(context).primaryColor,
           behavior: SnackBarBehavior.floating,
         ));
       }
@@ -88,43 +87,42 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
           'Portfolio appearance',
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.bold,
-            color: AppTheme.textPrimary,
+          style: AppTheme.display(context, fontWeight: FontWeight.bold,
+            color: AppTheme.of(context).textPrimary,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: AppTheme.primaryColor),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              color: AppTheme.of(context).primaryColor),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           if (_isSaving)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(right: 20),
               child: SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: AppTheme.primaryColor)),
+                      strokeWidth: 2, color: AppTheme.of(context).primaryColor)),
             )
           else
             IconButton(
-              icon: const Icon(Icons.check_circle_rounded,
-                  color: AppTheme.primaryColor, size: 28),
+              icon: Icon(Icons.check_circle_rounded,
+                  color: AppTheme.of(context).primaryColor, size: 28),
               onPressed: _saveSettings,
             ),
         ],
       ),
       body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppTheme.primaryColor))
+          ? Center(
+              child: CircularProgressIndicator(color: AppTheme.of(context).primaryColor))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -132,10 +130,9 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
                 children: [
                   Text(
                     "Portfolio website theme",
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
+                    style: AppTheme.body(context, fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textSecondary.withValues(alpha: 0.5),
+                      color: AppTheme.of(context).textSecondary.withValues(alpha: 0.5),
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -156,10 +153,9 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
                   const SizedBox(height: 32),
                   Text(
                     "Hero Section Settings",
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
+                    style: AppTheme.body(context, fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textSecondary.withValues(alpha: 0.5),
+                      color: AppTheme.of(context).textSecondary.withValues(alpha: 0.5),
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -170,12 +166,11 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
                     child: SwitchListTile(
                       title: Text(
                         "Show Hero Image",
-                        style: GoogleFonts.inter(
-                          color: Colors.white,
+                        style: AppTheme.body(context, color: AppTheme.of(context).textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      activeThumbColor: AppTheme.primaryColor,
+                      activeThumbColor: AppTheme.of(context).primaryColor,
                       value: _showHeroImage,
                       onChanged: (val) {
                         setState(() => _showHeroImage = val);
@@ -185,10 +180,9 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
                   const SizedBox(height: 32),
                   Text(
                     "Section Layout Order",
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
+                    style: AppTheme.body(context, fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.textSecondary.withValues(alpha: 0.5),
+                      color: AppTheme.of(context).textSecondary.withValues(alpha: 0.5),
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -206,18 +200,17 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
                             key: Key(_layoutOrder[index]),
                             margin: const EdgeInsets.only(bottom: 8),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.05),
+                              color: AppTheme.of(context).textPrimary.withValues(alpha: 0.05),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.1)),
+                                  color: AppTheme.of(context).textPrimary.withValues(alpha: 0.1)),
                             ),
                             child: ListTile(
                               leading: const Icon(Icons.drag_indicator_rounded,
                                   color: Colors.grey),
                               title: Text(
                                 _layoutOrder[index].toUpperCase(),
-                                style: GoogleFonts.inter(
-                                  color: Colors.white,
+                                style: AppTheme.body(context, color: AppTheme.of(context).textPrimary,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -254,33 +247,32 @@ class _DesignEngineScreenState extends State<DesignEngineScreen> {
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppTheme.primaryColor.withValues(alpha: 0.1)
+              ? AppTheme.of(context).primaryColor.withValues(alpha: 0.1)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
-                ? AppTheme.primaryColor.withValues(alpha: 0.5)
-                : Colors.white.withValues(alpha: 0.05),
+                ? AppTheme.of(context).primaryColor.withValues(alpha: 0.5)
+                : AppTheme.of(context).textPrimary.withValues(alpha: 0.05),
           ),
         ),
         child: Row(
           children: [
             Icon(icon,
-                color: isSelected ? AppTheme.primaryColor : Colors.white54,
+                color: isSelected ? AppTheme.of(context).primaryColor : AppTheme.of(context).textSecondary,
                 size: 24),
             const SizedBox(width: 16),
             Expanded(
               child: Text(
                 title,
-                style: GoogleFonts.inter(
-                  color: isSelected ? AppTheme.primaryColor : Colors.white,
+                style: AppTheme.body(context, color: isSelected ? AppTheme.of(context).primaryColor : AppTheme.of(context).textPrimary,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 ),
               ),
             ),
             if (isSelected)
-              const Icon(Icons.check_circle_rounded,
-                  color: AppTheme.primaryColor, size: 20),
+              Icon(Icons.check_circle_rounded,
+                  color: AppTheme.of(context).primaryColor, size: 20),
           ],
         ),
       ),

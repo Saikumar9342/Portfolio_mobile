@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
 import '../models/resume_data.dart';
@@ -371,11 +370,10 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     final bool showProgress = _isParsing || _isLoading;
 
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text("RESUME PARSER",
-            style: GoogleFonts.outfit(
-                fontWeight: FontWeight.bold, letterSpacing: 1)),
+            style: AppTheme.display(context, fontWeight: FontWeight.bold, letterSpacing: 1)),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -406,9 +404,9 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     return Container(
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceColor,
+        color: AppTheme.of(context).surfaceColor,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.2)),
+        border: Border.all(color: AppTheme.of(context).primaryColor.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,10 +417,10 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.15),
+                  color: AppTheme.of(context).primaryColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(step.icon, color: AppTheme.primaryColor, size: 22),
+                child: Icon(step.icon, color: AppTheme.of(context).primaryColor, size: 22),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -431,8 +429,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                   children: [
                     Text(
                       step.label,
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
+                      style: AppTheme.display(context, color: AppTheme.of(context).textPrimary,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -440,16 +437,14 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                     const SizedBox(height: 2),
                     Text(
                       step.detail,
-                      style: GoogleFonts.inter(
-                          color: Colors.white54, fontSize: 12),
+                      style: AppTheme.body(context, color: AppTheme.of(context).textSecondary, fontSize: 12),
                     ),
                   ],
                 ),
               ),
               Text(
                 '$percent%',
-                style: GoogleFonts.outfit(
-                  color: AppTheme.primaryColor,
+                style: AppTheme.display(context, color: AppTheme.of(context).primaryColor,
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                 ),
@@ -470,9 +465,9 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                 return LinearProgressIndicator(
                   value: value,
                   minHeight: 10,
-                  backgroundColor: Colors.white10,
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                      AppTheme.primaryColor),
+                  backgroundColor: AppTheme.of(context).borderColor,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                      AppTheme.of(context).primaryColor),
                 );
               },
             ),
@@ -496,34 +491,33 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: done
-                            ? AppTheme.primaryColor
+                            ? AppTheme.of(context).primaryColor
                             : active
-                                ? AppTheme.primaryColor.withValues(alpha: 0.3)
-                                : Colors.white10,
+                                ? AppTheme.of(context).primaryColor.withValues(alpha: 0.3)
+                                : AppTheme.of(context).borderColor,
                         border: Border.all(
                           color: done || active
-                              ? AppTheme.primaryColor
-                              : Colors.white12,
+                              ? AppTheme.of(context).primaryColor
+                              : AppTheme.of(context).borderColor,
                           width: 1.5,
                         ),
                       ),
                       child: Center(
                         child: done
-                            ? const Icon(Icons.check,
-                                size: 14, color: Colors.black)
+                            ? Icon(Icons.check,
+                                size: 14, color: AppTheme.of(context).primaryForeground)
                             : active
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 12,
                                     height: 12,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: AppTheme.primaryColor,
+                                      color: AppTheme.of(context).primaryColor,
                                     ),
                                   )
                                 : Text(
                                     '${i + 1}',
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white38, fontSize: 11),
+                                    style: AppTheme.display(context, color: AppTheme.of(context).textSecondary, fontSize: 11),
                                   ),
                       ),
                     ),
@@ -531,9 +525,8 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                     Text(
                       _steps[i].label.split(' ').first,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
-                        fontSize: 9,
-                        color: done || active ? Colors.white70 : Colors.white24,
+                      style: AppTheme.body(context, fontSize: 9,
+                        color: done || active ? AppTheme.of(context).textSecondary : AppTheme.of(context).textSecondary,
                       ),
                     ),
                   ],
@@ -548,12 +541,12 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
+              color: AppTheme.of(context).textPrimary.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline, color: Colors.white38, size: 14),
+                Icon(Icons.info_outline, color: AppTheme.of(context).textSecondary, size: 14),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -563,7 +556,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                             ? "Structuring your data. Almost there..."
                             : "Writing to Firestore. Do not close the app.",
                     style:
-                        GoogleFonts.inter(color: Colors.white38, fontSize: 11),
+                        AppTheme.body(context, color: AppTheme.of(context).textSecondary, fontSize: 11),
                   ),
                 ),
               ],
@@ -581,17 +574,16 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text("Upload Resume",
-            style: GoogleFonts.outfit(
-                fontSize: 20,
+            style: AppTheme.display(context, fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Colors.white)),
+                color: AppTheme.of(context).textPrimary)),
         const SizedBox(height: 16),
         Container(
           height: 150,
           decoration: BoxDecoration(
-            color: AppTheme.surfaceColor,
+            color: AppTheme.of(context).surfaceColor,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white10),
+            border: Border.all(color: AppTheme.of(context).borderColor),
           ),
           child: InkWell(
             key: _uploadAreaKey,
@@ -607,19 +599,18 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                         : Icons.description_outlined,
                     size: 48,
                     color: _selectedFile == null
-                        ? Colors.white24
-                        : AppTheme.primaryColor,
+                        ? AppTheme.of(context).textSecondary
+                        : AppTheme.of(context).primaryColor,
                   ),
                   const SizedBox(height: 12),
                   Text(
                     _selectedFile == null
                         ? "Tap to select PDF Resume"
                         : _selectedFile!.path.split('/').last,
-                    style: GoogleFonts.inter(
-                      fontSize: 16,
+                    style: AppTheme.body(context, fontSize: 16,
                       color: _selectedFile == null
-                          ? AppTheme.textSecondary
-                          : Colors.white,
+                          ? AppTheme.of(context).textSecondary
+                          : AppTheme.of(context).textPrimary,
                       fontWeight: _selectedFile == null
                           ? FontWeight.normal
                           : FontWeight.bold,
@@ -661,7 +652,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                   Text(
                     "Upgrade to Premium to unlock AI resume parsing.",
                     style:
-                        GoogleFonts.inter(fontSize: 12, color: Colors.white54),
+                        AppTheme.body(context, fontSize: 12, color: AppTheme.of(context).textSecondary),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -684,15 +675,14 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.check_circle_outline,
-                  color: AppTheme.successColor, size: 28),
+              Icon(Icons.check_circle_outline,
+                  color: AppTheme.of(context).successColor, size: 28),
               const SizedBox(width: 12),
               Expanded(
                 child: Text("Analysis Complete",
-                    style: GoogleFonts.outfit(
-                        fontSize: 20,
+                    style: AppTheme.display(context, fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white)),
+                        color: AppTheme.of(context).textPrimary)),
               ),
             ],
           ),
@@ -735,7 +725,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
           Center(
               child: Text("This will update your database instantly.",
                   style:
-                      GoogleFonts.inter(fontSize: 12, color: Colors.white38))),
+                      AppTheme.body(context, fontSize: 12, color: AppTheme.of(context).textSecondary))),
         ],
       ),
     );
@@ -745,22 +735,21 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppTheme.inputFillColor,
+        color: AppTheme.of(context).inputFillColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: AppTheme.of(context).borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: GoogleFonts.outfit(
-                  fontWeight: FontWeight.bold, color: AppTheme.primaryColor)),
+              style: AppTheme.display(context, fontWeight: FontWeight.bold, color: AppTheme.of(context).primaryColor)),
           const SizedBox(height: 12),
           ...lines.map((line) => Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(line,
                     style:
-                        GoogleFonts.inter(color: Colors.white70, fontSize: 13)),
+                        AppTheme.body(context, color: AppTheme.of(context).textSecondary, fontSize: 13)),
               )),
         ],
       ),

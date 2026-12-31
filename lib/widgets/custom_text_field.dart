@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_theme.dart';
 import '../studio_ui/studio_ui_host.dart';
 
@@ -45,11 +44,10 @@ class CustomTextField extends StatelessWidget {
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               label,
-              style: GoogleFonts.outfit(
-                fontSize: 12,
+              style: AppTheme.display(context, fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.textSecondary.withValues(alpha: 0.5),
-                letterSpacing: 1.2,
+                color: AppTheme.of(context).textSecondary,
+                letterSpacing: 0.1,
               ),
             ),
           ),
@@ -59,13 +57,13 @@ class CustomTextField extends StatelessWidget {
           readOnly: readOnly,
           maxLines: isMultiline ? 5 : 1,
           keyboardType: keyboardType,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: AppTheme.of(context).textPrimary),
           obscureText: obscureText,
           decoration: InputDecoration(
             hintText: hint,
             prefixIcon: prefixIcon != null
                 ? Icon(prefixIcon,
-                    color: AppTheme.textSecondary.withValues(alpha: 0.5),
+                    color: AppTheme.of(context).textSecondary,
                     size: 20)
                 : null,
             suffixIcon: suffixIcon != null
@@ -76,7 +74,7 @@ class CustomTextField extends StatelessWidget {
                   )
                 : null,
             filled: StudioUiHost.of(context)['inputStyle'] != 'outlined',
-            fillColor: AppTheme.inputFillColor,
+            fillColor: AppTheme.of(context).inputFillColor,
           ),
           validator: validator,
           onChanged: onChanged,

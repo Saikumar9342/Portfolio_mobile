@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../services/firestore_service.dart';
 import '../services/cloudinary_service.dart';
 import '../theme/app_theme.dart';
+import '../studio_ui/studio_ui_host.dart';
+import '../studio_ui/studio_ui_theme.dart';
 import '../widgets/custom_text_field.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/gradient_card.dart';
@@ -105,7 +106,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('${idsToDelete.length} projects deleted'),
-              backgroundColor: AppTheme.primaryColor,
+              backgroundColor: AppTheme.of(context).primaryColor,
             ),
           );
         }
@@ -139,7 +140,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     final isAdmin = _service.isCurrentUserAdmin;
 
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -151,9 +152,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               _isSelectionMode
                   ? '${_selectedProjectIds.length} Selected'
                   : 'Projects',
-              style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+              style: AppTheme.display(context, fontWeight: FontWeight.bold),
             ),
-            backgroundColor: AppTheme.scaffoldBackgroundColor,
+            backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
             surfaceTintColor: Colors.transparent,
             leading: _isSelectionMode
                 ? IconButton(
@@ -164,15 +165,15 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
             actions: [
               if (_isSelectionMode)
                 IconButton(
-                  icon: const Icon(Icons.delete_outline,
-                      size: 28, color: AppTheme.errorColor),
+                  icon: Icon(Icons.delete_outline,
+                      size: 28, color: AppTheme.of(context).errorColor),
                   onPressed: _deleteSelectedProjects,
                 )
               else
                 IconButton(
                   key: _addProjectKey,
-                  icon: const Icon(Icons.add_circle_outline,
-                      size: 32, color: AppTheme.primaryColor),
+                  icon: Icon(Icons.add_circle_outline,
+                      size: 32, color: AppTheme.of(context).primaryColor),
                   onPressed: () {
                     if (_showTutorial) {
                       _tutorialKey.currentState?.completeStep('add_project');
@@ -206,10 +207,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 return _buildErrorView(snapshot.error);
               }
               if (!snapshot.hasData) {
-                return const SliverFillRemaining(
+                return SliverFillRemaining(
                   child: Center(
                       child: CircularProgressIndicator(
-                          color: AppTheme.primaryColor)),
+                          color: AppTheme.of(context).primaryColor)),
                 );
               }
 
@@ -243,7 +244,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       child: Center(
         child: Text(
           'Error: $error',
-          style: const TextStyle(color: AppTheme.errorColor),
+          style: TextStyle(color: AppTheme.of(context).errorColor),
         ),
       ),
     );
@@ -256,11 +257,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.folder_open,
-                size: 64, color: AppTheme.textSecondary.withValues(alpha: 0.5)),
+                size: 64, color: AppTheme.of(context).textSecondary.withValues(alpha: 0.5)),
             const SizedBox(height: 16),
             Text('No projects found',
-                style: GoogleFonts.inter(
-                    fontSize: 18, color: AppTheme.textSecondary)),
+                style: AppTheme.body(context, fontSize: 18, color: AppTheme.of(context).textSecondary)),
           ],
         ),
       ),
@@ -268,42 +268,23 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   Widget _buildProjectList(List<QueryDocumentSnapshot> docs) {
-    return SliverPadding(
-      padding: const EdgeInsets.all(16),
-      sliver: SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final doc = docs[index];
-            final data = doc.data() as Map<String, dynamic>;
-            final isSelected = _selectedProjectIds.contains(doc.id);
-
-            return _ProjectCard(
-              docId: doc.id,
-              data: data,
-              isSelected: isSelected,
-              onTap: () {
-                if (_isSelectionMode) {
-                  _toggleSelection(doc.id);
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ProjectEditorScreen(
-                          docId: doc.id,
-                          initialData: data,
-                          languageCode: widget.languageCode),
-                    ),
-                  );
-                }
-              },
-              onLongPress: () => _enterSelectionMode(doc.id),
-              onDelete: () => _confirmDelete(context, doc.id),
-            );
-          },
-          childCount: docs.length,
-        ),
-      ),
-    );
+    final palette=AppTheme.of(context),gap=StudioUiHost.of(context).spacing(palette.space);
+    return SliverPadding(padding:EdgeInsets.all(gap),sliver:SliverLayoutBuilder(
+      builder:(context,constraints){
+        final largeText=MediaQuery.textScalerOf(context).scale(1)>1.3;
+        final width=constraints.crossAxisExtent;
+        final cols=largeText||width<315?1:width>=810?3:2;
+        return SliverGrid(delegate:SliverChildBuilderDelegate((context,index){
+          final doc=docs[index],data=doc.data() as Map<String,dynamic>,selected=_selectedProjectIds.contains(doc.id);
+          return _ProjectCard(docId:doc.id,data:data,isSelected:selected,selectionMode:_isSelectionMode,
+            onTap:(){if(_isSelectionMode){_toggleSelection(doc.id);}else{
+              Navigator.push(context,MaterialPageRoute(builder:(_)=>ProjectEditorScreen(
+                docId:doc.id,initialData:data,languageCode:widget.languageCode)));}},
+            onLongPress:()=>_enterSelectionMode(doc.id),onDelete:()=>_confirmDelete(context,doc.id));
+        },childCount:docs.length),gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount:cols,crossAxisSpacing:gap*.75,mainAxisSpacing:gap*.75,
+          mainAxisExtent:cols==1?290:242));
+      }));
   }
 
   void _confirmDelete(BuildContext context, String docId) {
@@ -331,234 +312,49 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 }
 
 class _ProjectCard extends StatelessWidget {
-  final String docId;
-  final Map<String, dynamic> data;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-  final VoidCallback onDelete;
-  final bool isSelected;
-
-  const _ProjectCard({
-    required this.docId,
-    required this.data,
-    required this.onTap,
-    required this.onLongPress,
-    required this.onDelete,
-    this.isSelected = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        GradientCard(
-          padding: EdgeInsets.zero,
-          onTap: onTap,
-          onLongPress: onLongPress,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              border: isSelected
-                  ? Border.all(color: AppTheme.primaryColor, width: 2)
-                  : Border.all(color: Colors.transparent),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (data['imageUrl'] != null &&
-                    data['imageUrl'].toString().startsWith('http'))
-                  Hero(
-                    tag: 'project_image_$docId',
-                    child: ClipRRect(
-                      borderRadius:
-                          const BorderRadius.vertical(top: Radius.circular(24)),
-                      child: Image.network(
-                        data['imageUrl'],
-                        height: 180,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          height: 180,
-                          color: Colors.white10,
-                          alignment: Alignment.center,
-                          child: const Icon(Icons.broken_image,
-                              size: 48, color: Colors.white24),
-                        ),
-                      ),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              data['title'] ?? 'Untitled',
-                              style: GoogleFonts.outfit(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.textPrimary),
-                            ),
-                          ),
-                          if (!isSelected)
-                            IconButton(
-                              icon: const Icon(Icons.delete_outline,
-                                  color: AppTheme.errorColor),
-                              onPressed: onDelete,
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        data['description'] ?? 'No description',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(
-                            fontSize: 14, color: AppTheme.textSecondary),
-                      ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: (data['techStack'] as List<dynamic>? ?? [])
-                            .take(3)
-                            .map((tag) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color:
-                                  AppTheme.primaryColor.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                  color: AppTheme.primaryColor
-                                      .withValues(alpha: 0.2)),
-                            ),
-                            child: Text(
-                              tag.toString(),
-                              style: GoogleFonts.inter(
-                                  fontSize: 12,
-                                  color: AppTheme.primaryColor,
-                                  fontWeight: FontWeight.w500),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 20),
-                      const Divider(color: Colors.white10, height: 1),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          if (data['liveLink'] != null &&
-                              data['liveLink'].toString().isNotEmpty)
-                            _ProjectAction(
-                              icon: Icons.public_rounded,
-                              label: "Visit Site",
-                              onTap: () => _launchURL(data['liveLink']),
-                              color: AppTheme.primaryColor,
-                            ),
-                          if (data['liveLink'] != null &&
-                              data['liveLink'].toString().isNotEmpty &&
-                              data['githubLink'] != null &&
-                              data['githubLink'].toString().isNotEmpty)
-                            const SizedBox(width: 12),
-                          if (data['githubLink'] != null &&
-                              data['githubLink'].toString().isNotEmpty)
-                            _ProjectAction(
-                              icon: Icons.code_rounded,
-                              label: "GitHub",
-                              onTap: () => _launchURL(data['githubLink']),
-                              color: Colors.white60,
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (isSelected)
-          Positioned(
-            top: 10,
-            right: 10,
-            child: Container(
-              decoration: const BoxDecoration(
-                color: AppTheme.primaryColor,
-                shape: BoxShape.circle,
-              ),
-              child: const Padding(
-                padding: EdgeInsets.all(8.0),
-                child: Icon(Icons.check, color: Colors.white, size: 20),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  void _launchURL(String url) async {
-    final Uri uri = Uri.parse(url);
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      }
-    } catch (e) {
-      debugPrint("Could not launch $url: $e");
-    }
-  }
-}
-
-class _ProjectAction extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final Color color;
-
-  const _ProjectAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.1)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 16, color: color),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: GoogleFonts.inter(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: color,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+ final String docId;
+ final Map<String,dynamic> data;
+ final VoidCallback onTap,onLongPress,onDelete;
+ final bool isSelected,selectionMode;
+ const _ProjectCard({required this.docId,required this.data,required this.onTap,required this.onLongPress,required this.onDelete,required this.selectionMode,this.isSelected=false});
+ String _text(String key)=>(data[key]??'').toString();
+ @override Widget build(BuildContext context){
+   final p=AppTheme.of(context),ui=StudioUiHost.of(context),radius=ui.radius(p.radius),gap=ui.spacing(p.space);
+   final image=_text('imageUrl'),title=_text('title').isEmpty?'Untitled':_text('title');
+   final tags=(data['techStack'] is List?data['techStack'] as List:const []).map((tag)=>tag.toString()).where((tag)=>tag.isNotEmpty).take(2).join(' · ');
+   return Semantics(selected:isSelected,button:true,label:title,child:Material(color:p.surfaceColor,borderRadius:BorderRadius.circular(radius),child:InkWell(
+    onTap:onTap,onLongPress:onLongPress,borderRadius:BorderRadius.circular(radius),
+    child:Container(decoration:studioUiCard(context:context,radius:radius,original:BoxDecoration(color:p.surfaceColor,borderRadius:BorderRadius.circular(radius),border:Border.all(color:isSelected?p.primaryColor:p.borderColor,width:isSelected?2:1))),
+      clipBehavior:Clip.antiAlias,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Expanded(child:Stack(fit:StackFit.expand,children:[
+          if(image.startsWith('http'))Hero(tag:'project_image_$docId',child:LayoutBuilder(builder:(context,box)=>Image.network(image,
+            fit:BoxFit.cover,cacheWidth:(box.maxWidth*MediaQuery.devicePixelRatioOf(context)).round().clamp(180,1200).toInt(),
+            errorBuilder:(_,__,___)=>_placeholder(context),frameBuilder:(context,child,frame,sync)=>sync||frame!=null?child:_placeholder(context))))
+          else _placeholder(context),
+          if(isSelected)Positioned(top:8,right:8,child:CircleAvatar(radius:15,backgroundColor:p.primaryColor,foregroundColor:p.primaryForeground,child:const Icon(Icons.check,size:18))),
+        ])),
+        Padding(padding:EdgeInsets.fromLTRB(gap*.65,gap*.5,gap*.25,gap*.5),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
+            Text(title,maxLines:2,overflow:TextOverflow.ellipsis,style:AppTheme.display(context,fontSize:15,fontWeight:FontWeight.w800)),
+            const SizedBox(height:4),Text(_text('category').isNotEmpty?_text('category'):(tags.isEmpty?'Project':tags),
+              maxLines:1,overflow:TextOverflow.ellipsis,style:AppTheme.body(context,fontSize:11,color:p.textSecondary)),
+          ])),
+          if(!selectionMode)PopupMenuButton<String>(tooltip:'Project actions',icon:Icon(Icons.more_horiz,color:p.textSecondary),onSelected:(action){
+            switch(action){case 'live':_launchURL(_text('liveLink'));break;case 'github':_launchURL(_text('githubLink'));break;case 'delete':onDelete();break;}
+          },itemBuilder:(_)=>[
+            if(_text('liveLink').isNotEmpty)const PopupMenuItem(value:'live',child:Text('Visit site')),
+            if(_text('githubLink').isNotEmpty)const PopupMenuItem(value:'github',child:Text('GitHub')),
+            PopupMenuItem(value:'delete',child:Text('Delete',style:TextStyle(color:p.errorColor))),
+          ]),
+        ])),
+      ])))));
+ }
+ Widget _placeholder(BuildContext context){final p=AppTheme.of(context);return Container(color:p.accentColor,child:Center(child:Icon(Icons.grid_view_rounded,size:42,color:p.accentForeground.withValues(alpha:.65))));}
+ void _launchURL(String url) async {
+   final uri=Uri.tryParse(url);
+   if(uri==null||!(uri.scheme=='https'||uri.scheme=='http'))return;
+   try {if(await canLaunchUrl(uri))await launchUrl(uri,mode:LaunchMode.externalApplication);}catch(e){debugPrint('Could not launch project link: $e');}
+ }
 }
 
 class ProjectEditorScreen extends StatefulWidget {
@@ -703,19 +499,18 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
           showDialog(
             context: context,
             builder: (context) => AlertDialog(
-              backgroundColor: AppTheme.surfaceColor,
+              backgroundColor: AppTheme.of(context).surfaceColor,
               title: Text('Error',
-                  style: GoogleFonts.outfit(
-                      fontWeight: FontWeight.bold, color: Colors.white)),
+                  style: AppTheme.display(context, fontWeight: FontWeight.bold, color: AppTheme.of(context).textPrimary)),
               content: Text('Could not save project: $e',
-                  style: GoogleFonts.inter(color: AppTheme.textSecondary)),
+                  style: AppTheme.body(context, color: AppTheme.of(context).textSecondary)),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20)),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('OK',
-                      style: TextStyle(color: AppTheme.primaryColor)),
+                  child: Text('OK',
+                      style: TextStyle(color: AppTheme.of(context).primaryColor)),
                 ),
               ],
             ),
@@ -763,29 +558,141 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppTheme.scaffoldBackgroundColor,
+        backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
           title: Text(widget.docId == null ? 'Add Project' : 'Edit Project'),
-          backgroundColor: AppTheme.scaffoldBackgroundColor,
+          backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
         ),
         body: Form(
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              Text("Project cover",
+                  style: AppTheme.body(context, fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.of(context).textSecondary)),
+              const SizedBox(height: 8),
+              Builder(builder: (context) {
+                final isDefaultLanguage =
+                    widget.languageCode == null || widget.languageCode == 'en';
+                if (!isDefaultLanguage) {
+                  return Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppTheme.of(context).inputFillColor,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppTheme.of(context).borderColor),
+                    ),
+                    child: Column(
+                      children: [
+                        if (_imageUrlController.text.isNotEmpty)
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.network(
+                              _imageUrlController.text,
+                              height: 176,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Icon(Icons.info_outline,
+                                size: 20, color: AppTheme.of(context).primaryColor),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                "Images are shared across all languages. Switch to English to change this project's cover.",
+                                style: AppTheme.body(context, fontSize: 13,
+                                  color: AppTheme.of(context).textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                return Hero(
+                  tag: widget.docId != null
+                      ? 'project_image_${widget.docId}'
+                      : 'new_project_image',
+                  child: GestureDetector(
+                    onTap: _pickImage,
+                    child: Container(
+                      height: 176,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                          color: AppTheme.of(context).inputFillColor,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppTheme.of(context).borderColor),
+                          image: !_isUploadingImage &&
+                                  _imageUrlController.text.isNotEmpty
+                              ? DecorationImage(
+                                  image: NetworkImage(_imageUrlController.text),
+                                  fit: BoxFit.cover)
+                              : null),
+                      child: _isUploadingImage
+                          ? Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  CircularProgressIndicator(
+                                      color: AppTheme.of(context).primaryColor),
+                                  SizedBox(height: 12),
+                                  Text("Uploading...",
+                                      style: TextStyle(
+                                          color: AppTheme.of(context).textSecondary)),
+                                ],
+                              ),
+                            )
+                          : _imageUrlController.text.isEmpty
+                              ? Center(
+                                  child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                      Icon(Icons.add_photo_alternate_outlined,
+                                          size: 32,
+                                          color: AppTheme.of(context).primaryColor),
+                                      SizedBox(height: 8),
+                                      Text("Tap to upload image",
+                                          style: TextStyle(
+                                              color: AppTheme.of(context).textSecondary))
+                                    ]))
+                              : null,
+                    ),
+                  ),
+                );
+              }),
+              if ((widget.languageCode == null ||
+                      widget.languageCode == 'en') &&
+                  _imageUrlController.text.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: TextButton(
+                      onPressed: () =>
+                          setState(() => _imageUrlController.clear()),
+                      child: Text("Remove Image",
+                          style: TextStyle(color: AppTheme.of(context).errorColor))),
+                ),
+              const SizedBox(height: 20),
               CustomTextField(
-                  label: "PROJECT TITLE",
+                  label: "Project title",
                   controller: _titleController,
                   hint: "E.g. E-Commerce App"),
               const SizedBox(height: 20),
               CustomTextField(
-                  label: "SHORT DESCRIPTION",
+                  label: "Short description",
                   controller: _descController,
                   isMultiline: true,
                   hint: "A brief summary for the gallery..."),
               const SizedBox(height: 20),
               CustomTextField(
-                  label: "FULL DESCRIPTION (DEEP DIVE)",
+                  label: "Full description",
                   controller: _fullDescController,
                   isMultiline: true,
                   hint: "Detailed narrative for the case study..."),
@@ -809,144 +716,29 @@ class _ProjectEditorScreenState extends State<ProjectEditorScreen> {
               ),
               const SizedBox(height: 20),
               CustomTextField(
-                  label: "TECH STACK",
+                  label: "Tech stack",
                   controller: _techStackController,
                   hint: "Flutter, Firebase, React..."),
               const SizedBox(height: 20),
-              Text("PROJECT COVER",
-                  style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.textSecondary)),
-              const SizedBox(height: 8),
-              Builder(builder: (context) {
-                final isDefaultLanguage =
-                    widget.languageCode == null || widget.languageCode == 'en';
-                if (!isDefaultLanguage) {
-                  return Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppTheme.inputFillColor,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.white10),
-                    ),
-                    child: Column(
-                      children: [
-                        if (_imageUrlController.text.isNotEmpty)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: Image.network(
-                              _imageUrlController.text,
-                              height: 150,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            const Icon(Icons.info_outline,
-                                size: 20, color: AppTheme.primaryColor),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                "Images are shared across all languages. Switch to English to change this project's cover.",
-                                style: GoogleFonts.inter(
-                                  fontSize: 13,
-                                  color: AppTheme.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  );
-                }
-                return Hero(
-                  tag: widget.docId != null
-                      ? 'project_image_${widget.docId}'
-                      : 'new_project_image',
-                  child: GestureDetector(
-                    onTap: _pickImage,
-                    child: Container(
-                      height: 150,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                          color: AppTheme.inputFillColor,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.white10),
-                          image: !_isUploadingImage &&
-                                  _imageUrlController.text.isNotEmpty
-                              ? DecorationImage(
-                                  image: NetworkImage(_imageUrlController.text),
-                                  fit: BoxFit.cover)
-                              : null),
-                      child: _isUploadingImage
-                          ? const Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  CircularProgressIndicator(
-                                      color: AppTheme.primaryColor),
-                                  SizedBox(height: 12),
-                                  Text("Uploading...",
-                                      style: TextStyle(
-                                          color: AppTheme.textSecondary)),
-                                ],
-                              ),
-                            )
-                          : _imageUrlController.text.isEmpty
-                              ? const Center(
-                                  child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                      Icon(Icons.add_photo_alternate_outlined,
-                                          size: 32,
-                                          color: AppTheme.primaryColor),
-                                      SizedBox(height: 8),
-                                      Text("Tap to upload image",
-                                          style: TextStyle(
-                                              color: AppTheme.textSecondary))
-                                    ]))
-                              : null,
-                    ),
-                  ),
-                );
-              }),
-              if ((widget.languageCode == null ||
-                      widget.languageCode == 'en') &&
-                  _imageUrlController.text.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: TextButton(
-                      onPressed: () =>
-                          setState(() => _imageUrlController.clear()),
-                      child: const Text("Remove Image",
-                          style: TextStyle(color: AppTheme.errorColor))),
-                ),
-              const SizedBox(height: 20),
               CustomTextField(
-                  label: "LIVE LINK",
+                  label: "Live link",
                   controller: _liveLinkController,
                   hint: "https://myapp.com",
                   prefixIcon: Icons.link),
               const SizedBox(height: 20),
               CustomTextField(
-                  label: "GITHUB LINK",
+                  label: "GitHub link",
                   controller: _githubLinkController,
                   hint: "https://github.com/...",
                   prefixIcon: Icons.code),
-              const SizedBox(height: 40),
-              PrimaryButton(
-                text: "SAVE PROJECT",
-                onPressed: _save,
-                isLoading: _isSaving,
-              ),
+              const SizedBox(height: 12),
             ],
           ),
         ),
+        bottomNavigationBar:SafeArea(top:false,child:Padding(
+          padding:EdgeInsets.fromLTRB(AppTheme.of(context).space,8,AppTheme.of(context).space,8),
+          child:PrimaryButton(text:'Save project',onPressed:_save,isLoading:_isSaving),
+        )),
       ),
     );
   }

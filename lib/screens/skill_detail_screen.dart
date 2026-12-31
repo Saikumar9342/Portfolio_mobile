@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/custom_text_field.dart';
@@ -74,9 +73,9 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
           }
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text("Changes saved"),
-              backgroundColor: AppTheme.surfaceColor),
+              backgroundColor: AppTheme.of(context).surfaceColor),
         );
       }
     } catch (e) {
@@ -93,20 +92,20 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(_currentTitle,
-            style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-        backgroundColor: AppTheme.scaffoldBackgroundColor,
+            style: AppTheme.display(context, fontWeight: FontWeight.bold)),
+        backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit, color: AppTheme.primaryColor),
+            icon: Icon(Icons.edit, color: AppTheme.of(context).primaryColor),
             onPressed: _editSectionTitle,
             tooltip: "Edit Section Title",
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: AppTheme.errorColor),
+            icon: Icon(Icons.delete_outline, color: AppTheme.of(context).errorColor),
             onPressed: () => _confirmDeleteSection(context),
             tooltip: "Delete Section",
           ),
@@ -114,8 +113,8 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppTheme.primaryColor))
+          ? Center(
+              child: CircularProgressIndicator(color: AppTheme.of(context).primaryColor))
           : Column(
               children: [
                 Expanded(
@@ -123,7 +122,7 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
                       ? Center(
                           child: Text("No skills in this section yet.",
                               style: TextStyle(
-                                  color: AppTheme.textSecondary
+                                  color: AppTheme.of(context).textSecondary
                                       .withValues(alpha: 0.5))))
                       : ReorderableListView(
                           padding: const EdgeInsets.all(20),
@@ -167,9 +166,9 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
       key: ValueKey(item), // Important for ReorderableListView
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: AppTheme.inputFillColor,
+        color: AppTheme.of(context).inputFillColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: AppTheme.of(context).borderColor),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -177,29 +176,29 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
             ? Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                  color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(_getIconData(iconName as String),
-                    color: AppTheme.primaryColor, size: 20),
+                    color: AppTheme.of(context).primaryColor, size: 20),
               )
-            : const Icon(Icons.drag_indicator, color: Colors.white24),
+            : Icon(Icons.drag_indicator, color: AppTheme.of(context).textSecondary),
         title: Text(name.toString(),
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold)),
+            style: TextStyle(
+                color: AppTheme.of(context).textPrimary, fontWeight: FontWeight.bold)),
         subtitle: level != null
             ? Text("$level%",
-                style: const TextStyle(color: AppTheme.primaryColor))
+                style: TextStyle(color: AppTheme.of(context).primaryColor))
             : null,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              icon: const Icon(Icons.edit, color: Colors.white70),
+              icon: Icon(Icons.edit, color: AppTheme.of(context).textSecondary),
               onPressed: () => _addOrEditItem(index: index, currentItem: item),
             ),
             IconButton(
-              icon: const Icon(Icons.delete, color: AppTheme.errorColor),
+              icon: Icon(Icons.delete, color: AppTheme.of(context).errorColor),
               onPressed: () {
                 final newItems = List.from(_items)..removeAt(index);
                 _saveChanges(newItems);
@@ -216,9 +215,9 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceColor,
+        backgroundColor: AppTheme.of(context).surfaceColor,
         title: Text("Edit Section Title",
-            style: GoogleFonts.outfit(color: Colors.white)),
+            style: AppTheme.display(context, color: AppTheme.of(context).textPrimary)),
         content: CustomTextField(label: "TITLE", controller: ctrl),
         actions: [
           TextButton(
@@ -230,8 +229,8 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
                 Navigator.pop(ctx);
               }
             },
-            child: const Text("Save",
-                style: TextStyle(color: AppTheme.primaryColor)),
+            child: Text("Save",
+                style: TextStyle(color: AppTheme.of(context).primaryColor)),
           )
         ],
       ),
@@ -275,7 +274,7 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppTheme.surfaceColor,
+      backgroundColor: AppTheme.of(context).surfaceColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -298,15 +297,14 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
                   children: [
                     Text(
                       index == null ? "Add Skill" : "Edit Skill",
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
+                      style: AppTheme.display(context, color: AppTheme.of(context).textPrimary,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     IconButton(
                         onPressed: () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close, color: Colors.white54))
+                        icon: Icon(Icons.close, color: AppTheme.of(context).textSecondary))
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -319,16 +317,16 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text("Include Proficiency %?",
-                                  style: TextStyle(color: Colors.white70)),
+                              Text("Include Proficiency %?",
+                                  style: TextStyle(color: AppTheme.of(context).textSecondary)),
                               Switch(
                                 value: useRichEditor,
                                 onChanged: (val) {
                                   setDialogState(() => useRichEditor = val);
                                 },
-                                activeTrackColor: AppTheme.primaryColor
+                                activeTrackColor: AppTheme.of(context).primaryColor
                                     .withValues(alpha: 0.5),
-                                activeThumbColor: AppTheme.primaryColor,
+                                activeThumbColor: AppTheme.of(context).primaryColor,
                               )
                             ],
                           ),
@@ -341,10 +339,9 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
                         if (useRichEditor) ...[
                           const SizedBox(height: 24),
                           Text("ICON",
-                              style: GoogleFonts.inter(
-                                  fontSize: 12,
+                              style: AppTheme.body(context, fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.textSecondary)),
+                                  color: AppTheme.of(context).textSecondary)),
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 8,
@@ -371,18 +368,18 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? AppTheme.primaryColor
-                                        : AppTheme.inputFillColor,
+                                        ? AppTheme.of(context).primaryColor
+                                        : AppTheme.of(context).inputFillColor,
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
                                         color: isSelected
-                                            ? AppTheme.primaryColor
-                                            : Colors.white10),
+                                            ? AppTheme.of(context).primaryColor
+                                            : AppTheme.of(context).borderColor),
                                   ),
                                   child: Icon(_getIconData(iconName),
                                       color: isSelected
-                                          ? Colors.white
-                                          : Colors.white70,
+                                          ? AppTheme.of(context).textPrimary
+                                          : AppTheme.of(context).textSecondary,
                                       size: 20),
                                 ),
                               );

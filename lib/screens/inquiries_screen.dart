@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../models/inquiry.dart';
 import '../theme/app_theme.dart';
@@ -20,7 +19,7 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('LEADS & INQUIRIES'),
         backgroundColor: Colors.transparent,
@@ -35,8 +34,8 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
           }
 
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-                child: CircularProgressIndicator(color: AppTheme.primaryColor));
+            return Center(
+                child: CircularProgressIndicator(color: AppTheme.of(context).primaryColor));
           }
 
           final inquiries = snapshot.data!.docs
@@ -98,19 +97,18 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withValues(alpha: 0.05),
+              color: AppTheme.of(context).primaryColor.withValues(alpha: 0.05),
               shape: BoxShape.circle,
             ),
             child: Icon(Icons.inbox_rounded,
-                size: 48, color: AppTheme.primaryColor.withValues(alpha: 0.5)),
+                size: 48, color: AppTheme.of(context).primaryColor.withValues(alpha: 0.5)),
           ),
           const SizedBox(height: 24),
           Text(
             "NO PENDING INQUIRIES",
-            style: GoogleFonts.outfit(
-              fontSize: 16,
+            style: AppTheme.display(context, fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: AppTheme.textPrimary.withValues(alpha: 0.8),
+              color: AppTheme.of(context).textPrimary.withValues(alpha: 0.8),
               letterSpacing: 2,
             ),
           ),
@@ -118,9 +116,8 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
           Text(
             "New leads and messages will appear here.",
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(
-              fontSize: 13,
-              color: AppTheme.textSecondary.withValues(alpha: 0.5),
+            style: AppTheme.body(context, fontSize: 13,
+              color: AppTheme.of(context).textSecondary.withValues(alpha: 0.5),
             ),
           ),
         ],
@@ -133,34 +130,32 @@ class _InquiriesScreenState extends State<InquiriesScreen> {
     return showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppTheme.scaffoldBackgroundColor,
+        backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: Colors.white10),
+          side: BorderSide(color: AppTheme.of(context).borderColor),
         ),
         title: Text(
           "DELETE INQUIRY",
-          style: GoogleFonts.outfit(
-            fontWeight: FontWeight.bold,
-            color: AppTheme.textPrimary,
+          style: AppTheme.display(context, fontWeight: FontWeight.bold,
+            color: AppTheme.of(context).textPrimary,
             letterSpacing: 1.2,
           ),
         ),
         content: Text(
           "Are you sure you want to delete the message from ${inquiry.name}?\nThis action cannot be undone.",
-          style: GoogleFonts.inter(color: AppTheme.textSecondary),
+          style: AppTheme.body(context, color: AppTheme.of(context).textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child: Text("CANCEL",
-                style: GoogleFonts.inter(color: AppTheme.textSecondary)),
+                style: AppTheme.body(context, color: AppTheme.of(context).textSecondary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text("DELETE",
-                style: GoogleFonts.inter(
-                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                style: AppTheme.body(context, color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -242,14 +237,14 @@ class _InquiryCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Colors.white.withValues(alpha: 0.05),
-              Colors.white.withValues(alpha: 0.02),
+              AppTheme.of(context).textPrimary.withValues(alpha: 0.05),
+              AppTheme.of(context).textPrimary.withValues(alpha: 0.02),
             ],
           ),
           border: Border.all(
             color: isUnread
-                ? AppTheme.primaryColor.withValues(alpha: 0.3)
-                : Colors.white.withValues(alpha: 0.1),
+                ? AppTheme.of(context).primaryColor.withValues(alpha: 0.3)
+                : AppTheme.of(context).textPrimary.withValues(alpha: 0.1),
             width: 1,
           ),
         ),
@@ -268,8 +263,8 @@ class _InquiryCard extends StatelessWidget {
                       bottom: 20,
                       width: 4,
                       child: Container(
-                        decoration: const BoxDecoration(
-                          color: AppTheme.primaryColor,
+                        decoration: BoxDecoration(
+                          color: AppTheme.of(context).primaryColor,
                           borderRadius: BorderRadius.horizontal(
                               right: Radius.circular(4)),
                         ),
@@ -289,19 +284,17 @@ class _InquiryCard extends StatelessWidget {
                                 children: [
                                   Text(
                                     inquiry.name.toUpperCase(),
-                                    style: GoogleFonts.outfit(
-                                      fontSize: 16,
+                                    style: AppTheme.display(context, fontSize: 16,
                                       fontWeight: FontWeight.w800,
-                                      color: AppTheme.textPrimary,
+                                      color: AppTheme.of(context).textPrimary,
                                       letterSpacing: 1.5,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     inquiry.email,
-                                    style: GoogleFonts.inter(
-                                      fontSize: 12,
-                                      color: AppTheme.primaryColor,
+                                    style: AppTheme.body(context, fontSize: 12,
+                                      color: AppTheme.of(context).primaryColor,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -313,15 +306,14 @@ class _InquiryCard extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.primaryColor,
+                                  color: AppTheme.of(context).primaryColor,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                   "NEW",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 9,
+                                  style: AppTheme.body(context, fontSize: 9,
                                     fontWeight: FontWeight.w900,
-                                    color: Colors.black,
+                                    color: AppTheme.of(context).primaryForeground,
                                     letterSpacing: 1,
                                   ),
                                 ),
@@ -333,9 +325,8 @@ class _InquiryCard extends StatelessWidget {
                           inquiry.message,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.inter(
-                            fontSize: 14,
-                            color: AppTheme.textSecondary,
+                          style: AppTheme.body(context, fontSize: 14,
+                            color: AppTheme.of(context).textSecondary,
                             height: 1.5,
                           ),
                         ),
@@ -346,10 +337,9 @@ class _InquiryCard extends StatelessWidget {
                             Text(
                               DateFormat('MMM dd, hh:mm a')
                                   .format(inquiry.timestamp),
-                              style: GoogleFonts.inter(
-                                fontSize: 11,
+                              style: AppTheme.body(context, fontSize: 11,
                                 fontWeight: FontWeight.w500,
-                                color: AppTheme.textSecondary
+                                color: AppTheme.of(context).textSecondary
                                     .withValues(alpha: 0.4),
                               ),
                             ),
@@ -357,7 +347,7 @@ class _InquiryCard extends StatelessWidget {
                               Icons.arrow_forward_rounded,
                               size: 16,
                               color:
-                                  AppTheme.textSecondary.withValues(alpha: 0.3),
+                                  AppTheme.of(context).textSecondary.withValues(alpha: 0.3),
                             ),
                           ],
                         ),
@@ -386,10 +376,10 @@ class _InquiryCard extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         height: MediaQuery.of(context).size.height * 0.75,
-        decoration: const BoxDecoration(
-          color: AppTheme.scaffoldBackgroundColor,
+        decoration: BoxDecoration(
+          color: AppTheme.of(context).scaffoldBackgroundColor,
           borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-          border: Border(top: BorderSide(color: Colors.white10, width: 0.5)),
+          border: Border(top: BorderSide(color: AppTheme.of(context).borderColor, width: 0.5)),
         ),
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -400,7 +390,7 @@ class _InquiryCard extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: AppTheme.of(context).textSecondary,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -409,11 +399,10 @@ class _InquiryCard extends StatelessWidget {
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.1),
+                  backgroundColor: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
                   child: Text(
                     inquiry.name[0].toUpperCase(),
-                    style: GoogleFonts.outfit(
-                        color: AppTheme.primaryColor,
+                    style: AppTheme.display(context, color: AppTheme.of(context).primaryColor,
                         fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -423,47 +412,42 @@ class _InquiryCard extends StatelessWidget {
                   children: [
                     Text(
                       inquiry.name,
-                      style: GoogleFonts.outfit(
-                          fontSize: 20,
+                      style: AppTheme.display(context, fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.textPrimary),
+                          color: AppTheme.of(context).textPrimary),
                     ),
                     Text(inquiry.email,
                         style:
-                            GoogleFonts.inter(color: AppTheme.textSecondary)),
+                            AppTheme.body(context, color: AppTheme.of(context).textSecondary)),
                   ],
                 ),
               ],
             ),
-            const Divider(height: 48, color: Colors.white10),
+            Divider(height: 48, color: AppTheme.of(context).borderColor),
             if (inquiry.subject != null) ...[
               Text("SUBJECT",
-                  style: GoogleFonts.inter(
-                      fontSize: 11,
+                  style: AppTheme.body(context, fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryColor,
+                      color: AppTheme.of(context).primaryColor,
                       letterSpacing: 1.5)),
               const SizedBox(height: 8),
               Text(inquiry.subject!,
-                  style: GoogleFonts.inter(
-                      fontSize: 16,
+                  style: AppTheme.body(context, fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.textPrimary)),
+                      color: AppTheme.of(context).textPrimary)),
               const SizedBox(height: 24),
             ],
             Text("MESSAGE",
-                style: GoogleFonts.inter(
-                    fontSize: 11,
+                style: AppTheme.body(context, fontSize: 11,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryColor,
+                    color: AppTheme.of(context).primaryColor,
                     letterSpacing: 1.5)),
             const SizedBox(height: 8),
             Expanded(
               child: SingleChildScrollView(
                 child: Text(
                   inquiry.message,
-                  style: GoogleFonts.inter(
-                      fontSize: 16, color: AppTheme.textSecondary, height: 1.6),
+                  style: AppTheme.body(context, fontSize: 16, color: AppTheme.of(context).textSecondary, height: 1.6),
                 ),
               ),
             ),

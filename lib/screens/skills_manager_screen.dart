@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gradient_card.dart';
@@ -15,7 +14,7 @@ class SkillsManagerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: FirestoreService()
             .streamContent('skills', languageCode: languageCode),
@@ -24,8 +23,8 @@ class SkillsManagerScreen extends StatelessWidget {
             return Center(child: Text('Error: ${snapshot.error}'));
           }
           if (!snapshot.hasData) {
-            return const Center(
-                child: CircularProgressIndicator(color: AppTheme.primaryColor));
+            return Center(
+                child: CircularProgressIndicator(color: AppTheme.of(context).primaryColor));
           }
 
           final data = snapshot.data!.data() ?? {};
@@ -36,17 +35,16 @@ class SkillsManagerScreen extends StatelessWidget {
             slivers: [
               SliverAppBar.large(
                 pinned: true,
-                backgroundColor: AppTheme.scaffoldBackgroundColor,
+                backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
                 surfaceTintColor: Colors.transparent,
                 leading: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                      color: AppTheme.textPrimary),
+                  icon: Icon(Icons.arrow_back_ios_new_rounded,
+                      color: AppTheme.of(context).textPrimary),
                   onPressed: () => Navigator.pop(context),
                 ),
                 title: Text(
                   'Manage Skills',
-                  style: GoogleFonts.outfit(
-                    fontWeight: FontWeight.bold,
+                  style: AppTheme.display(context, fontWeight: FontWeight.bold,
                   ),
                 ),
                 centerTitle: false,
@@ -59,18 +57,17 @@ class SkillsManagerScreen extends StatelessWidget {
                     const SizedBox(height: 32),
                     Text(
                       "SKILL SECTIONS",
-                      style: GoogleFonts.outfit(
-                        fontSize: 12,
+                      style: AppTheme.display(context, fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textSecondary.withValues(alpha: 0.5),
+                        color: AppTheme.of(context).textSecondary.withValues(alpha: 0.5),
                         letterSpacing: 1.2,
                       ),
                     ),
                     const SizedBox(height: 16),
                     if (sections.isEmpty)
-                      const Center(
+                      Center(
                           child: Text("No skill sections found",
-                              style: TextStyle(color: Colors.white54))),
+                              style: TextStyle(color: AppTheme.of(context).textSecondary))),
                     ...sections
                         .map((section) => _buildSectionCard(context, section)),
                     const SizedBox(height: 24),
@@ -119,23 +116,21 @@ class SkillsManagerScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text("Page Header",
-                  style: GoogleFonts.outfit(
-                      fontSize: 18,
+                  style: AppTheme.display(context, fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white)),
-              const Icon(Icons.edit, color: AppTheme.primaryColor, size: 20),
+                      color: AppTheme.of(context).textPrimary)),
+              Icon(Icons.edit, color: AppTheme.of(context).primaryColor, size: 20),
             ],
           ),
           const SizedBox(height: 12),
           Text(
             data['title'] ?? 'Technical Expertise',
-            style: GoogleFonts.outfit(
-                fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+            style: AppTheme.display(context, fontSize: 24, fontWeight: FontWeight.bold, color: AppTheme.of(context).textPrimary),
           ),
           const SizedBox(height: 8),
           Text(
             data['description'] ?? 'No description set',
-            style: GoogleFonts.inter(fontSize: 14, color: Colors.white70),
+            style: AppTheme.body(context, fontSize: 14, color: AppTheme.of(context).textSecondary),
           ),
         ],
       ),
@@ -161,10 +156,10 @@ class SkillsManagerScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppTheme.primaryColor.withValues(alpha: 0.1),
+                color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.code, color: AppTheme.primaryColor),
+              child: Icon(Icons.code, color: AppTheme.of(context).primaryColor),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -173,24 +168,22 @@ class SkillsManagerScreen extends StatelessWidget {
                 children: [
                   Text(
                     section.title,
-                    style: GoogleFonts.outfit(
-                      fontSize: 18,
+                    style: AppTheme.display(context, fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: AppTheme.of(context).textPrimary,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${section.itemCount} items • Key: ${section.id}',
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      color: Colors.white54,
+                    style: AppTheme.body(context, fontSize: 12,
+                      color: AppTheme.of(context).textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.white54),
+            Icon(Icons.chevron_right, color: AppTheme.of(context).textSecondary),
           ],
         ),
       ),
@@ -205,9 +198,9 @@ class SkillsManagerScreen extends StatelessWidget {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceColor,
+        backgroundColor: AppTheme.of(context).surfaceColor,
         title: Text("Edit Page Header",
-            style: GoogleFonts.outfit(color: Colors.white)),
+            style: AppTheme.display(context, color: AppTheme.of(context).textPrimary)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -231,8 +224,8 @@ class SkillsManagerScreen extends StatelessWidget {
                   languageCode: languageCode);
               if (ctx.mounted) Navigator.pop(ctx);
             },
-            child: const Text("Save",
-                style: TextStyle(color: AppTheme.primaryColor)),
+            child: Text("Save",
+                style: TextStyle(color: AppTheme.of(context).primaryColor)),
           )
         ],
       ),
@@ -246,9 +239,9 @@ class SkillsManagerScreen extends StatelessWidget {
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.surfaceColor,
+        backgroundColor: AppTheme.of(context).surfaceColor,
         title: Text("Add New Section",
-            style: GoogleFonts.outfit(color: Colors.white)),
+            style: AppTheme.display(context, color: AppTheme.of(context).textPrimary)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -277,8 +270,8 @@ class SkillsManagerScreen extends StatelessWidget {
                 if (ctx.mounted) Navigator.pop(ctx);
               }
             },
-            child: const Text("Create",
-                style: TextStyle(color: AppTheme.primaryColor)),
+            child: Text("Create",
+                style: TextStyle(color: AppTheme.of(context).primaryColor)),
           )
         ],
       ),

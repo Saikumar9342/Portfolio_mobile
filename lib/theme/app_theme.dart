@@ -1,144 +1,84 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import '../studio_ui/studio_design_config.dart';
+import '../studio_ui/studio_ui_host.dart';
 
+Color _hex(String value)=>Color(int.parse('FF${value.substring(1)}',radix:16));
+
+/// One native semantic palette backed by the validated published Studio design.
+/// Signal values exist only as a safe cold-start / offline fallback.
+class AtomPalette {
+  final ThemeData theme;
+  final StudioDesignSettings design;
+  const AtomPalette(this.theme,this.design);
+  Color get primaryColor=>theme.colorScheme.primary;
+  Color get primaryForeground=>theme.colorScheme.onPrimary;
+  Color get accentColor=>theme.colorScheme.secondary;
+  Color get accentForeground=>theme.colorScheme.onSecondary;
+  Color get scaffoldBackgroundColor=>theme.scaffoldBackgroundColor;
+  Color get backgroundColor=>scaffoldBackgroundColor;
+  Color get surfaceColor=>theme.colorScheme.surface;
+  Color get textPrimary=>theme.colorScheme.onSurface;
+  Color get textSecondary=>theme.colorScheme.onSurfaceVariant;
+  Color get inputFillColor=>theme.inputDecorationTheme.fillColor??theme.colorScheme.surfaceContainer;
+  Color get borderColor=>theme.colorScheme.outline;
+  Color get errorColor=>theme.colorScheme.error;
+  Color get successColor=>theme.brightness==Brightness.light?const Color(0xFF17643E):const Color(0xFF8BE0A6);
+  double get radius=>design.radius;
+  double get space=>design.space;
+}
 class AppTheme {
-  // Colors
-  static const Color primaryColor = Color(0xFFC6A969); // Elegant Gold Accent
-  static const Color scaffoldBackgroundColor = Color(0xFF101010); // Deep Black
-  static const Color backgroundColor = scaffoldBackgroundColor;
-  static const Color surfaceColor = Color(0xFF1E1E1E); // Card Background
-  static const Color inputFillColor = Color(0xFF2C2C2C); // Input Field
-  static const Color textPrimary = Color(0xFFF5F5F7); // Whiteish
-  static const Color textSecondary = Color(0xFFAAAAAA); // Grey
-  static const Color errorColor = Color(0xFFE57373); // Muted Red
-  static const Color successColor = Color(0xFF66BB6A); // Soft Green
+  static AtomPalette of(BuildContext context)=>AtomPalette(Theme.of(context),StudioUiHost.designOf(context));
 
-  // Atomiq / Atom Brand compatibility aliases (if needed by code)
-  static const Color accentColor = primaryColor;
+  static TextStyle display(BuildContext context,{double? fontSize,FontWeight? fontWeight,Color? color,double? letterSpacing,double? height,TextDecoration? decoration})=>
+    (Theme.of(context).textTheme.headlineSmall??const TextStyle()).copyWith(fontSize:fontSize,fontWeight:fontWeight,color:color,letterSpacing:letterSpacing,height:height,decoration:decoration);
+  static TextStyle body(BuildContext context,{double? fontSize,FontWeight? fontWeight,Color? color,double? letterSpacing,double? height,TextDecoration? decoration})=>
+    (Theme.of(context).textTheme.bodyMedium??const TextStyle()).copyWith(fontSize:fontSize,fontWeight:fontWeight,color:color,letterSpacing:letterSpacing,height:height,decoration:decoration);
 
-  static ThemeData get darkTheme {
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      primaryColor: primaryColor,
-      scaffoldBackgroundColor: scaffoldBackgroundColor,
-
-      // Text Theme
-      textTheme: TextTheme(
-        displayLarge: GoogleFonts.outfit(
-          fontSize: 32,
-          fontWeight: FontWeight.bold,
-          color: textPrimary,
-          letterSpacing: -0.5,
-        ),
-        headlineSmall: GoogleFonts.outfit(
-          fontSize: 24,
-          fontWeight: FontWeight.w600,
-          color: textPrimary,
-        ),
-        titleMedium: GoogleFonts.inter(
-          fontSize: 18,
-          fontWeight: FontWeight.w500,
-          color: textPrimary,
-        ),
-        bodyLarge: GoogleFonts.inter(
-          fontSize: 16,
-          color: textSecondary,
-          height: 1.5,
-        ),
-        bodyMedium: GoogleFonts.inter(
-          fontSize: 14,
-          color: textSecondary,
-        ),
-        labelLarge: GoogleFonts.inter(
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
-          color: Colors.black, // For buttons
-        ),
-      ),
-
-      // Input Decoration Theme (Seamless inputs)
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: inputFillColor,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: primaryColor, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: errorColor, width: 1),
-        ),
-        hintStyle:
-            GoogleFonts.inter(color: textSecondary.withValues(alpha: 0.5)),
-      ),
-
-      // ElevatedButton Theme
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: primaryColor,
-          foregroundColor: Colors.black,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-          textStyle: GoogleFonts.outfit(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.5,
-          ),
-        ),
-      ),
-
-      // Card Theme
-      cardTheme: CardThemeData(
-        color: surfaceColor,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
-        margin: const EdgeInsets.only(bottom: 16),
-      ),
-
-      // AppBar Theme
-      appBarTheme: AppBarTheme(
-        backgroundColor: scaffoldBackgroundColor,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: GoogleFonts.outfit(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          color: textPrimary,
-        ),
-        iconTheme: const IconThemeData(color: primaryColor),
-      ),
-
-      // Floating Action Button Theme
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: primaryColor,
-        foregroundColor: Colors.black,
-        elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      ),
-
-      dividerColor: Colors.white10,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: {
-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        },
-      ),
+  static ThemeData fromStudio(StudioDesignSettings design,{bool reduced=false}) {
+    final background=_hex(design.color('background')),surface=_hex(design.color('surface'));
+    final foreground=_hex(design.color('foreground')),surfaceForeground=_hex(design.color('surfaceForeground'));
+    final primary=_hex(design.color('primary')),onPrimary=_hex(design.color('primaryForeground'));
+    final accent=_hex(design.color('accent')),onAccent=_hex(design.color('accentForeground'));
+    final muted=_hex(design.color('muted')),onMuted=_hex(design.color('mutedForeground')),border=_hex(design.color('border'));
+    final brightness=background.computeLuminance()>.4?Brightness.light:Brightness.dark;
+    final scheme=ColorScheme.fromSeed(seedColor:primary,brightness:brightness).copyWith(
+      primary:primary,onPrimary:onPrimary,secondary:accent,onSecondary:onAccent,
+      surface:surface,onSurface:surfaceForeground,surfaceContainer:muted,
+      onSurfaceVariant:onMuted,outline:border,outlineVariant:border);
+    final radius=BorderRadius.circular(design.radius);
+    final displayFont=design.font=='jersey-15'?'Jersey 15':null;
+    final base=ThemeData(useMaterial3:true,brightness:brightness,colorScheme:scheme,
+      primaryColor:primary,scaffoldBackgroundColor:background,dividerColor:border,
+      visualDensity:VisualDensity.standard);
+    final texts=base.textTheme.apply(bodyColor:surfaceForeground,displayColor:foreground);
+    final input=OutlineInputBorder(borderRadius:radius,borderSide:BorderSide(color:border));
+    return base.copyWith(
+      textTheme:texts.copyWith(
+        headlineSmall:TextStyle(fontFamily:displayFont,fontSize:26,fontWeight:FontWeight.w800,color:foreground,letterSpacing:-.8),
+        displayLarge:TextStyle(fontFamily:displayFont,fontSize:42,fontWeight:FontWeight.w900,color:foreground,letterSpacing:-1.8),
+        bodyMedium:TextStyle(fontSize:14,color:surfaceForeground,height:1.45),
+        bodyLarge:TextStyle(fontSize:16,color:surfaceForeground,height:1.45)),
+      appBarTheme:AppBarTheme(backgroundColor:background,foregroundColor:foreground,surfaceTintColor:Colors.transparent,elevation:0,centerTitle:false,
+        titleTextStyle:TextStyle(fontFamily:displayFont,fontSize:22,fontWeight:FontWeight.w800,color:foreground),iconTheme:IconThemeData(color:foreground)),
+      inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:surface,contentPadding:EdgeInsets.symmetric(horizontal:design.space,vertical:design.space*.88),
+        border:input,enabledBorder:input,focusedBorder:input.copyWith(borderSide:BorderSide(color:primary,width:2)),
+        hintStyle:TextStyle(color:onMuted),labelStyle:TextStyle(color:surfaceForeground)),
+      elevatedButtonTheme:ElevatedButtonThemeData(style:ElevatedButton.styleFrom(backgroundColor:primary,foregroundColor:onPrimary,elevation:0,
+        minimumSize:const Size(48,48),shape:RoundedRectangleBorder(borderRadius:radius),
+        textStyle:const TextStyle(fontWeight:FontWeight.w700,fontSize:15))),
+      cardTheme:CardThemeData(color:surface,elevation:0,surfaceTintColor:Colors.transparent,
+        shape:RoundedRectangleBorder(borderRadius:radius,side:BorderSide(color:border)),margin:EdgeInsets.only(bottom:design.space)),
+      floatingActionButtonTheme:FloatingActionButtonThemeData(backgroundColor:primary,foregroundColor:onPrimary,elevation:0,shape:RoundedRectangleBorder(borderRadius:radius)),
+      dialogTheme:DialogThemeData(backgroundColor:surface,shape:RoundedRectangleBorder(borderRadius:radius)),
+      navigationBarTheme:NavigationBarThemeData(backgroundColor:surface,indicatorColor:accent,indicatorShape:RoundedRectangleBorder(borderRadius:radius),
+        labelTextStyle:WidgetStatePropertyAll(TextStyle(fontSize:12,fontWeight:FontWeight.w600,color:surfaceForeground))),
+      progressIndicatorTheme:ProgressIndicatorThemeData(color:primary),
+      textSelectionTheme:TextSelectionThemeData(cursorColor:primary,selectionColor:accent,selectionHandleColor:primary),
+      pageTransitionsTheme:reduced||design.reduced?const PageTransitionsTheme(builders:{TargetPlatform.android:_InstantTransition(),TargetPlatform.iOS:_InstantTransition()}):base.pageTransitionsTheme,
     );
   }
+}
+class _InstantTransition extends PageTransitionsBuilder {
+ const _InstantTransition();
+ @override Widget buildTransitions<T>(PageRoute<T> route,BuildContext context,Animation<double> animation,Animation<double> secondaryAnimation,Widget child)=>child;
 }

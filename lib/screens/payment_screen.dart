@@ -1,6 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 import '../config/app_config.dart';
@@ -202,13 +201,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
         final hasActiveMembership = isAdmin || isPremium;
 
         return Scaffold(
-          backgroundColor: AppTheme.scaffoldBackgroundColor,
+          backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
           appBar: AppBar(
             title: Text(
               hasActiveMembership ? 'Membership' : 'Upgrade to Premium',
-              style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+              style: AppTheme.display(context, fontWeight: FontWeight.bold),
             ),
-            backgroundColor: AppTheme.scaffoldBackgroundColor,
+            backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
             surfaceTintColor: Colors.transparent,
           ),
           body: ListView(
@@ -217,9 +216,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppTheme.inputFillColor,
+                  color: AppTheme.of(context).inputFillColor,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white10),
+                  border: Border.all(color: AppTheme.of(context).borderColor),
                 ),
                 child: Text(
                   isAdmin
@@ -227,8 +226,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       : hasActiveMembership
                           ? 'Your Premium membership is active. All premium features are unlocked.'
                           : 'Feature locked: ${widget.featureName}\nUpgrade to Premium to continue.',
-                  style: GoogleFonts.inter(
-                    color: AppTheme.textSecondary,
+                  style: AppTheme.body(context, color: AppTheme.of(context).textSecondary,
                     height: 1.5,
                   ),
                 ),
@@ -265,8 +263,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               const SizedBox(height: 24),
               Text(
                 'Premium unlocks custom domain, AI tools, and multi-language automation.',
-                style: GoogleFonts.inter(
-                  color: AppTheme.textSecondary.withValues(alpha: 0.7),
+                style: AppTheme.body(context, color: AppTheme.of(context).textSecondary.withValues(alpha: 0.7),
                   fontSize: 12,
                 ),
               ),
@@ -296,10 +293,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.inputFillColor,
+        color: AppTheme.of(context).inputFillColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppTheme.primaryColor.withValues(alpha: 0.35),
+          color: AppTheme.of(context).primaryColor.withValues(alpha: 0.35),
         ),
       ),
       child: Column(
@@ -307,14 +304,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.verified_rounded, color: AppTheme.primaryColor),
+              Icon(Icons.verified_rounded, color: AppTheme.of(context).primaryColor),
               const SizedBox(width: 8),
               Text(
                 'Active Membership',
-                style: GoogleFonts.outfit(
-                  fontSize: 18,
+                style: AppTheme.display(context, fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: AppTheme.of(context).textPrimary,
                 ),
               ),
             ],
@@ -322,12 +318,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
           const SizedBox(height: 12),
           Text(
             'Plan: ${normalizedPlan.toUpperCase()}',
-            style: GoogleFonts.inter(color: AppTheme.textSecondary),
+            style: AppTheme.body(context, color: AppTheme.of(context).textSecondary),
           ),
           const SizedBox(height: 6),
           Text(
             'Status: ${normalizedStatus.toUpperCase()}',
-            style: GoogleFonts.inter(color: AppTheme.textSecondary),
+            style: AppTheme.body(context, color: AppTheme.of(context).textSecondary),
           ),
         ],
       ),
@@ -344,9 +340,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.inputFillColor,
+        color: AppTheme.of(context).inputFillColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: AppTheme.of(context).borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,10 +352,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: GoogleFonts.outfit(
-                    fontSize: 18,
+                  style: AppTheme.display(context, fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppTheme.of(context).textPrimary,
                   ),
                 ),
               ),
@@ -368,15 +363,14 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryColor.withValues(alpha: 0.15),
+                    color: AppTheme.of(context).primaryColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     badge,
-                    style: GoogleFonts.inter(
-                      fontSize: 10,
+                    style: AppTheme.body(context, fontSize: 10,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.primaryColor,
+                      color: AppTheme.of(context).primaryColor,
                     ),
                   ),
                 ),
@@ -385,18 +379,16 @@ class _PaymentScreenState extends State<PaymentScreen> {
           const SizedBox(height: 8),
           Text(
             price,
-            style: GoogleFonts.outfit(
-              fontSize: 24,
+            style: AppTheme.display(context, fontSize: 24,
               fontWeight: FontWeight.w900,
-              color: AppTheme.primaryColor,
+              color: AppTheme.of(context).primaryColor,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             subtitle,
-            style: GoogleFonts.inter(
-              fontSize: 12,
-              color: AppTheme.textSecondary,
+            style: AppTheme.body(context, fontSize: 12,
+              color: AppTheme.of(context).textSecondary,
             ),
           ),
           const SizedBox(height: 12),

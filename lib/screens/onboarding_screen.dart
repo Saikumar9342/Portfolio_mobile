@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_theme.dart';
 import '../widgets/brand_logo.dart';
@@ -47,7 +46,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: AppTheme.of(context).backgroundColor,
       body: Stack(
         children: [
           // Background Glow
@@ -59,7 +58,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               height: 300,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.primaryColor.withValues(alpha: 0.05),
+                color: AppTheme.of(context).primaryColor.withValues(alpha: 0.05),
               ),
             ),
           ),
@@ -72,11 +71,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 const SizedBox(height: 20),
                 Text(
                   "ATOM",
-                  style: GoogleFonts.outfit(
-                    fontSize: 24,
+                  style: AppTheme.display(context, fontSize: 24,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 12,
-                    color: Colors.white,
+                    color: AppTheme.of(context).textPrimary,
                   ),
                 ),
 
@@ -97,10 +95,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               padding: const EdgeInsets.all(32),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: AppTheme.primaryColor
+                                color: AppTheme.of(context).primaryColor
                                     .withValues(alpha: 0.05),
                                 border: Border.all(
-                                  color: AppTheme.primaryColor
+                                  color: AppTheme.of(context).primaryColor
                                       .withValues(alpha: 0.1),
                                   width: 1,
                                 ),
@@ -108,16 +106,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               child: Icon(
                                 item.icon,
                                 size: 64,
-                                color: AppTheme.primaryColor,
+                                color: AppTheme.of(context).primaryColor,
                               ),
                             ),
                             const SizedBox(height: 48),
                             Text(
                               item.title,
-                              style: GoogleFonts.outfit(
-                                fontSize: 24,
+                              style: AppTheme.display(context, fontSize: 24,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: AppTheme.of(context).textPrimary,
                                 letterSpacing: 2,
                               ),
                               textAlign: TextAlign.center,
@@ -125,9 +122,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             const SizedBox(height: 20),
                             Text(
                               item.description,
-                              style: GoogleFonts.inter(
-                                fontSize: 16,
-                                color: AppTheme.textSecondary,
+                              style: AppTheme.body(context, fontSize: 16,
+                                color: AppTheme.of(context).textSecondary,
                                 height: 1.6,
                               ),
                               textAlign: TextAlign.center,
@@ -156,8 +152,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             width: _currentPage == index ? 24 : 6,
                             decoration: BoxDecoration(
                               color: _currentPage == index
-                                  ? AppTheme.primaryColor
-                                  : AppTheme.textSecondary
+                                  ? AppTheme.of(context).primaryColor
+                                  : AppTheme.of(context).textSecondary
                                       .withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(3),
                             ),
@@ -178,7 +174,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           }
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryColor,
+                          backgroundColor: AppTheme.of(context).primaryColor,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 32, vertical: 20),
                           shape: RoundedRectangleBorder(
@@ -189,8 +185,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           _currentPage == _items.length - 1
                               ? "GET STARTED"
                               : "NEXT",
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w900,
+                          style: AppTheme.display(context, fontWeight: FontWeight.w900,
                             letterSpacing: 1,
                           ),
                         ),

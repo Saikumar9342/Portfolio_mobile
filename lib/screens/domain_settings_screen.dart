@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../services/firestore_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/action_dialog.dart';
@@ -46,21 +45,21 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBackgroundColor,
+      backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppTheme.scaffoldBackgroundColor,
+        backgroundColor: AppTheme.of(context).scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
         title: Text(
           "Domain Settings",
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+          style: AppTheme.display(context, fontWeight: FontWeight.bold),
         ),
       ),
       body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: _service.streamCurrentUserProfile(),
         builder: (ctx, snapshot) {
           if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppTheme.primaryColor),
+            return Center(
+              child: CircularProgressIndicator(color: AppTheme.of(context).primaryColor),
             );
           }
 
@@ -323,10 +322,10 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
                           icon: const Icon(Icons.link_off_rounded),
                           label: const Text("REMOVE DOMAIN"),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppTheme.errorColor,
+                            foregroundColor: AppTheme.of(context).errorColor,
                             side: BorderSide(
                                 color:
-                                    AppTheme.errorColor.withValues(alpha: 0.5)),
+                                    AppTheme.of(context).errorColor.withValues(alpha: 0.5)),
                             minimumSize: const Size.fromHeight(48),
                           ),
                         ),
@@ -339,24 +338,23 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppTheme.inputFillColor,
+                  color: AppTheme.of(context).inputFillColor,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white10),
+                  border: Border.all(color: AppTheme.of(context).borderColor),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.info_outline_rounded,
-                            color: AppTheme.primaryColor, size: 18),
+                        Icon(Icons.info_outline_rounded,
+                            color: AppTheme.of(context).primaryColor, size: 18),
                         const SizedBox(width: 8),
                         Text(
                           "Premium Domain Setup Instructions",
-                          style: GoogleFonts.outfit(
-                            fontSize: 14,
+                          style: AppTheme.display(context, fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: AppTheme.of(context).textPrimary,
                           ),
                         ),
                       ],
@@ -381,7 +379,7 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
                   subtitle: "Use this as your premium public URL.",
                 ),
               const SizedBox(height: 32),
-              const Divider(color: Colors.white10),
+              Divider(color: AppTheme.of(context).borderColor),
               const SizedBox(height: 32),
               _sectionTitle("Danger Zone"),
               const SizedBox(height: 12),
@@ -430,9 +428,9 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
                 icon: const Icon(Icons.refresh_rounded),
                 label: const Text("RESET ALL URL SETTINGS"),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.errorColor,
+                  foregroundColor: AppTheme.of(context).errorColor,
                   side: BorderSide(
-                      color: AppTheme.errorColor.withValues(alpha: 0.5)),
+                      color: AppTheme.of(context).errorColor.withValues(alpha: 0.5)),
                   minimumSize: const Size.fromHeight(54),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -450,9 +448,8 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
   Widget _sectionTitle(String title) {
     return Text(
       title,
-      style: GoogleFonts.outfit(
-        fontSize: 13,
-        color: AppTheme.textSecondary.withValues(alpha: 0.7),
+      style: AppTheme.display(context, fontSize: 13,
+        color: AppTheme.of(context).textSecondary.withValues(alpha: 0.7),
         letterSpacing: 1,
         fontWeight: FontWeight.w700,
       ),
@@ -467,34 +464,31 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppTheme.inputFillColor,
+        color: AppTheme.of(context).inputFillColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(color: AppTheme.of(context).borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: GoogleFonts.outfit(
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
+            style: AppTheme.display(context, fontWeight: FontWeight.w700,
+              color: AppTheme.of(context).textPrimary,
             ),
           ),
           const SizedBox(height: 8),
           SelectableText(
             value,
-            style: GoogleFonts.inter(
-              color: AppTheme.primaryColor,
+            style: AppTheme.body(context, color: AppTheme.of(context).primaryColor,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             subtitle,
-            style: GoogleFonts.inter(
-              fontSize: 12,
-              color: AppTheme.textSecondary,
+            style: AppTheme.body(context, fontSize: 12,
+              color: AppTheme.of(context).textSecondary,
             ),
           ),
           const SizedBox(height: 12),
@@ -506,8 +500,8 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
                   icon: const Icon(Icons.copy_rounded, size: 16),
                   label: const Text("COPY"),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white24),
+                    foregroundColor: AppTheme.of(context).textPrimary,
+                    side: BorderSide(color: AppTheme.of(context).textSecondary),
                   ),
                 ),
               ),
@@ -518,8 +512,8 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
                   icon: const Icon(Icons.open_in_new_rounded, size: 16),
                   label: const Text("OPEN"),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryColor,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppTheme.of(context).primaryColor,
+                    foregroundColor: AppTheme.of(context).textPrimary,
                   ),
                 ),
               ),
@@ -534,15 +528,14 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppTheme.primaryColor.withValues(alpha: 0.05),
+        color: AppTheme.of(context).primaryColor.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.primaryColor.withValues(alpha: 0.1)),
+        border: Border.all(color: AppTheme.of(context).primaryColor.withValues(alpha: 0.1)),
       ),
       child: Text(
         text,
-        style: GoogleFonts.inter(
-          fontSize: 12,
-          color: AppTheme.textSecondary,
+        style: AppTheme.body(context, fontSize: 12,
+          color: AppTheme.of(context).textSecondary,
           height: 1.4,
         ),
       ),
@@ -557,18 +550,16 @@ class _DomainSettingsScreenState extends State<DomainSettingsScreen> {
         children: [
           Text(
             title,
-            style: GoogleFonts.inter(
-              fontSize: 12,
+            style: AppTheme.body(context, fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: AppTheme.primaryColor,
+              color: AppTheme.of(context).primaryColor,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             desc,
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              color: AppTheme.textSecondary,
+            style: AppTheme.body(context, fontSize: 11,
+              color: AppTheme.of(context).textSecondary,
             ),
           ),
         ],
