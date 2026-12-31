@@ -178,11 +178,17 @@ void main(){
     final boundary=key.currentContext!.findRenderObject() as RenderRepaintBoundary;
     final image=await boundary.toImage(pixelRatio:2);
     final rgba=await image.toByteData(format:ui.ImageByteFormat.rawRgba);
-    for(final dy in [-8,0,8]){
+    for(final dy in [-15,0,15]){
       final ix=(seam.dx*2).round(),iy=((seam.dy+dy)*2).round();
       final start=(iy*image.width+ix)*4;
       expect([for(int i=0;i<4;i++)rgba!.getUint8(start+i)],[0x34,0x48,0xC5,0xFF],
         reason:'A continuous cobalt bridge covers the visible neck');
+    }
+    for(final dy in [-24,24]){
+      final ix=(seam.dx*2).round(),iy=((seam.dy+dy)*2).round();
+      final start=(iy*image.width+ix)*4;
+      expect([for(int i=0;i<4;i++)rgba!.getUint8(start+i)],[0xF0,0xF0,0xF0,0xFF],
+        reason:'The outer edges remain concave, not a solid rounded bar');
     }
     final bytes=await image.toByteData(format:ui.ImageByteFormat.png);
     final directory=Directory('build/native-review');await directory.create(recursive:true);

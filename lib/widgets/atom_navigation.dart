@@ -86,7 +86,7 @@ class _BridgePainter extends CustomPainter {
   @override void paint(Canvas canvas,Size size){
     // Build ONE continuous cobalt silhouette, rather than four outlines
     // touching. White inner stadiums are inset in the real widgets above.
-    final y=size.height/2,half=math.min(bridge/2,y*.65),edge=y*.80;
+    final y=size.height/2,half=math.min(bridge,y*.72),edge=y*.80;
     final silhouette=Path()..fillType=PathFillType.nonZero;
     var offset=0.0;
     for(final width in widths){
