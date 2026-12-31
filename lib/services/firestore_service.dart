@@ -7,7 +7,7 @@ import '../config/app_config.dart';
 
 class FirestoreService {
   final FirebaseFirestore _db = PreviewBackend.db;
-  static String get _adminEmail => AppConfig.adminEmail;
+  static String get _adminEmail => PreviewBackend.enabled?'preview-admin@example.invalid':AppConfig.adminEmail;
   static const String _defaultPublicBaseUrl = "https://atom.anithix.com";
 
   bool get isCurrentUserAdmin {

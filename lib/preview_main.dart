@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'preview/preview_backend.dart';
 import 'screens/home_screen.dart';
@@ -10,6 +11,8 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
  WidgetsFlutterBinding.ensureInitialized();
  if (!kDebugMode || !PreviewBackend.enabled) throw StateError('Isolated preview only');
+ // Fixed inert preview environment; no credentials or production .env loaded.
+ dotenv.testLoad(fileInput:'ATOM_PREVIEW=true');
  await PreviewBackend.seed();
  final prefs=await SharedPreferences.getInstance();
  await prefs.setBool('tutorial_permanently_complete',true);
