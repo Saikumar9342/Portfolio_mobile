@@ -43,6 +43,7 @@ jobs:
           rm "$archive"
           git config --global --add safe.directory "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          echo "FLUTTER_ROOT=$RUNNER_TEMP/flutter" >> "$GITHUB_ENV"
           export PATH="$RUNNER_TEMP/flutter/bin:$PATH"
           flutter --version --machine > "$RUNNER_TEMP/flutter-version.json"
           python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert v["frameworkVersion"]=="3.35.7" and v["dartSdkVersion"]=="3.9.2" and v["frameworkRevision"]=="adc901062556672b4138e18a4dc62a4be8f4b3c2",v' "$RUNNER_TEMP/flutter-version.json"
@@ -82,7 +83,7 @@ jobs:
       - name: Resolve preview-only dependencies
         run: flutter pub get
       - name: Native renderer navigation and screens
-        run: flutter test --no-pub --dart-define=ATOM_FULL_PREVIEW=true test/full_atom_preview_test.dart
+        run: flutter test --no-pub --dart-define=ATOM_FULL_PREVIEW=true --dart-define=ATOM_PREVIEW_SCREENSHOT_FONT=true test/full_atom_preview_test.dart
       - name: Upload native full screen review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -92,6 +93,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
       - name: Compile isolated full Atom preview for ARM64
+        if: always()
         run: |
           set -euo pipefail
           flutter build apk --debug --no-pub --target=lib/preview_main.dart --target-platform=android-arm64 --dart-define=ATOM_FULL_PREVIEW=true

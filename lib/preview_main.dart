@@ -21,8 +21,10 @@ class FullAtomPreview extends StatelessWidget {
  @override Widget build(BuildContext context)=>StudioUiHost(product:'atom',
   builder:(context,ui){
    final brand=StudioUiHost.brandOf(context),design=StudioUiHost.designOf(context),native=StudioUiHost.nativeOf(context);
+   final theme=applyStudioUiTheme(AppTheme.fromStudio(design,native:native,reduced:brand.motion=='reduced'),ui,native:native);
+   final reviewFont=const bool.fromEnvironment('ATOM_PREVIEW_SCREENSHOT_FONT');
    return MaterialApp(title:'Atom Preview',debugShowCheckedModeBanner:false,
-    theme:applyStudioUiTheme(AppTheme.fromStudio(design,native:native,reduced:brand.motion=='reduced'),ui,native:native),
+    theme:reviewFont?theme.copyWith(textTheme:theme.textTheme.apply(fontFamily:'ReviewSans'),appBarTheme:theme.appBarTheme.copyWith(titleTextStyle:theme.appBarTheme.titleTextStyle?.copyWith(fontFamily:'ReviewSans'))):theme,
     themeAnimationDuration:native.duration(reduced:design.reduced),home:const HomeScreen());
   });
 }
