@@ -136,7 +136,7 @@ void main(){
       return Padding(padding:EdgeInsets.all(p.inset),child:LayoutBuilder(builder:(context,box){
         final cols=AtomGalleryLayout.columns(context,box.maxWidth);
         expect(cols,1);
-        return GridView.count(crossAxisCount:cols,mainAxisExtent:AtomGalleryLayout.tileExtent(context,box.maxWidth,cols),
+        return GridView(gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:cols,mainAxisExtent:AtomGalleryLayout.tileExtent(context,box.maxWidth,cols)),
           children:[AtomGalleryCard(title:'Long project title for mobile accessibility',category:'A very long category name',imageUrl:'',linked:true,onTap:()=>opened=true)]);
       }));
     })),

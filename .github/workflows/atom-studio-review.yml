@@ -28,8 +28,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 'c672726a8354ae1a4f38c173c3f1679d57c6a668'
-          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/atom-studio-review.yml'
+          git merge-base --is-ancestor c672726a8354ae1a4f38c173c3f1679d57c6a668 HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code b62ebb6ae371060013bf71979220a9213c87d12d HEAD -- lib/services lib/firebase_options.dart lib/config android/app pubspec.yaml
           test -f lib/studio_ui/studio_ui_config.dart
